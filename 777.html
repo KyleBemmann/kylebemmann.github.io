@@ -1147,6 +1147,14 @@
       }
     }
 
+    function setNodeFilter(val) {
+      state.nodeFilter = val;
+      const nf = document.getElementById('node-filter');
+      const nfClear = document.getElementById('node-filter-clear');
+      if (nf) nf.value = val;
+      if (nfClear) nfClear.classList.toggle('hidden', !val);
+    }
+
     // -----------------------------------------------------------------------
     // Global Search across ALL 35 Nodes x 263 Columns
     // -----------------------------------------------------------------------
@@ -1164,7 +1172,12 @@
       if (!q || q.length < 2) {
         resultsEl.classList.add('hidden');
         bannerEl.classList.add('hidden');
+        if (state.nodeFilter) {
+          setNodeFilter('');
+        }
         renderTreeSVG();
+        const curNode = nodeByKey.get(state.selectedKey);
+        if (curNode) renderCorrespondences(curNode);
         return;
       }
 
@@ -1243,12 +1256,7 @@
       if (!nodeByKey.has(key)) return;
       state.selectedKey = key;
 
-      if (applyFilter !== null) {
-        state.nodeFilter = applyFilter;
-        const nf = document.getElementById('node-filter');
-        nf.value = applyFilter;
-        document.getElementById('node-filter-clear').classList.toggle('hidden', !applyFilter);
-      }
+      setNodeFilter(applyFilter !== null ? applyFilter : '');
 
       renderTreeSVG();
       renderInspector();
@@ -1410,6 +1418,7 @@
         const catBtn = e.target.closest('[data-cat]');
         if (catBtn) {
           state.activeCat = catBtn.dataset.cat;
+          if (state.nodeFilter) setNodeFilter('');
           renderCorrespondences(nodeByKey.get(state.selectedKey));
         }
       });
