@@ -120,17 +120,22 @@
       border-color: var(--primary) !important;
     }
 
-    /* Tooltip */
+    /* Tooltip & Opaque Popover Surface */
     #tree-tooltip {
       pointer-events: none;
       transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+
+    .opaque-surface {
+      background-color: var(--background);
+      background-image: linear-gradient(var(--card), var(--card));
     }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen flex flex-col">
 
   <!-- Top Navigation & Global Search Header -->
-  <header class="lg:sticky lg:top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-sm">
+  <header class="opaque-surface lg:sticky lg:top-0 z-30 border-b border-[var(--border)]">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--content)] flex items-center justify-center shrink-0">
@@ -185,7 +190,7 @@
         </div>
         <div
           id="global-search-results"
-          class="hidden absolute left-0 right-0 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-xl z-50 divide-y divide-[var(--card-border)]"
+          class="opaque-surface hidden absolute left-0 right-0 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-[var(--border)] shadow-2xl z-50 divide-y divide-[var(--card-border)]"
         ></div>
       </div>
     </div>
@@ -258,7 +263,7 @@
         <!-- Floating Hover Tooltip -->
         <div
           id="tree-tooltip"
-          class="hidden opacity-0 fixed z-50 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-lg max-w-[240px] text-xs"
+          class="opaque-surface hidden opacity-0 fixed z-50 px-3 py-2 rounded-lg border border-[var(--border)] shadow-xl max-w-[240px] text-xs"
         ></div>
       </div>
 
@@ -276,7 +281,7 @@
       class="lg:col-span-7 xl:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col min-w-0"
     >
       <!-- Mobile Back-to-Tree Bar (visible only on mobile when viewing details) -->
-      <div id="mobile-back-bar" class="hidden lg:hidden sticky top-0 z-20 px-3 py-2 border-b border-[var(--border)] bg-[var(--content)] flex items-center justify-between">
+      <div id="mobile-back-bar" class="opaque-surface hidden lg:hidden sticky top-0 z-20 px-3 py-2 border-b border-[var(--border)] flex items-center justify-between">
         <button id="mobile-back-btn" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--link)]">
           <span>←</span>
           <span>Back to Tree of Life</span>
@@ -294,7 +299,7 @@
       <div class="px-4 sm:px-5 pt-3 pb-2.5 border-b border-[var(--card-border)] space-y-2.5 bg-[var(--card)]">
         <div
           id="category-tabs"
-          class="flex items-center gap-1.5 overflow-x-auto pb-1 whitespace-nowrap"
+          class="flex flex-wrap items-center gap-1.5"
           role="tablist"
           aria-label="Correspondence categories"
         ></div>
@@ -1131,7 +1136,7 @@
       if (!query) return safe;
       const escapedQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       try {
-        return safe.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark class="bg-[var(--primary)]/25 text-[var(--foreground)] rounded px-0.5">$1</mark>');
+        return safe.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark class="rounded px-1 font-semibold" style="background:var(--primary);color:var(--primary-foreground);">$1</mark>');
       } catch {
         return safe;
       }
@@ -1460,12 +1465,67 @@
         document.getElementById('tree-pane').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
+      // Ensure floating popovers (search list, tooltip, sticky header) are always 100% opaque
+      function syncOpaqueSurfaces() {
+        const probe = document.createElement('div');
+        probe.style.display = 'none';
+        document.body.appendChild(probe);
+
+        const parseColor = (cssVar) => {
+          probe.style.backgroundColor = '';
+          probe.style.backgroundColor = `var(${cssVar})`;
+          const val = getComputedStyle(probe).backgroundColor;
+          const m = val && val.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)/i);
+          if (!m) return null;
+          return {
+            r: Number(m[1]),
+            g: Number(m[2]),
+            b: Number(m[3]),
+            a: m[4] === undefined ? 1 : Number(m[4])
+          };
+        };
+
+        const isLight = document.documentElement.classList.contains('light');
+        const baseFallback = isLight ? { r: 255, g: 255, b: 255, a: 1 } : { r: 24, g: 26, b: 32, a: 1 };
+
+        // Find first opaque surface token as the backing layer
+        let base = baseFallback;
+        for (const token of ['--background', '--content', '--sidebar', '--card']) {
+          const c = parseColor(token);
+          if (c && c.a >= 0.99) {
+            base = c;
+            break;
+          }
+        }
+
+        // Composite --card over the opaque base so popovers match card tint with alpha = 1
+        const card = parseColor('--card');
+        let solid = base;
+        if (card && card.a > 0) {
+          const a = Math.min(1, Math.max(0, card.a));
+          solid = {
+            r: Math.round(card.r * a + base.r * (1 - a)),
+            g: Math.round(card.g * a + base.g * (1 - a)),
+            b: Math.round(card.b * a + base.b * (1 - a))
+          };
+        }
+
+        probe.remove();
+        const rgbStr = `rgb(${solid.r}, ${solid.g}, ${solid.b})`;
+        document.querySelectorAll('.opaque-surface').forEach(el => {
+          el.style.backgroundColor = rgbStr;
+          el.style.backgroundImage = 'none';
+        });
+      }
+
       // Theme change reactivity
       window.addEventListener('themechange', () => {
+        syncOpaqueSurfaces();
         renderTreeSVG();
       });
 
       // Initial render
+      syncOpaqueSurfaces();
       renderTreeSVG();
       renderInspector();
     }
