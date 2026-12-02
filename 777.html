@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Etz Chaim · Liber 777 Interactive Kabbalistic Tree of Life</title>
+  <meta name="description" content="Interactive Kabbalistic Tree of Life graphic with complete Liber 777 correspondences for every Sefirah, Path, Veil, and elemental attribution." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    button { color: inherit; }
+
+    .font-serif-display {
+      font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+    }
+
+    .font-hebrew {
+      font-family: "Ezra SIL", "SBL Hebrew", "Frank Ruhl Libre", "Times New Roman", Georgia, serif;
+    }
+
+    /* Smooth custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+
+    /* SVG Tree interactivity */
+    .tree-node, .tree-path-group, .tree-veil, .tree-bis {
+      cursor: pointer;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .tree-path-band {
+      transition: stroke-width 0.2s ease, opacity 0.2s ease;
+    }
+
+    .tree-path-group:hover .tree-path-band,
+    .tree-path-group.is-hovered .tree-path-band {
+      stroke-width: 11;
+    }
+
+    .tree-path-group.is-selected .tree-path-band {
+      stroke-width: 12;
+    }
+
+    .tree-path-medallion {
+      transition: transform 0.18s ease, stroke-width 0.18s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .tree-path-group:hover .tree-path-medallion,
+    .tree-path-group.is-selected .tree-path-medallion {
+      transform: scale(1.18);
+    }
+
+    .tree-sefirah-orb {
+      transition: transform 0.2s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .tree-node:hover .tree-sefirah-orb {
+      transform: scale(1.07);
+    }
+
+    .tree-node.is-selected .tree-sefirah-orb {
+      transform: scale(1.08);
+    }
+
+    .tree-dimmed {
+      opacity: 0.24 !important;
+    }
+
+    .tree-search-match .search-pulse {
+      animation: pulseRing 2.1s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { opacity: 0.9; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.14); }
+    }
+
+    .svg-label-halo {
+      paint-order: stroke;
+      stroke: var(--card);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .veil-arc {
+      transition: stroke-opacity 0.2s ease, stroke-width 0.2s ease;
+    }
+    .tree-veil:hover .veil-arc,
+    .tree-veil.is-selected .veil-arc {
+      stroke-opacity: 0.95;
+      stroke-width: 2.2;
+    }
+
+    /* Segmented button active state */
+    .seg-btn[aria-pressed="true"] {
+      background: var(--primary) !important;
+      color: var(--primary-foreground) !important;
+      border-color: var(--primary) !important;
+    }
+
+    /* Category tab active state */
+    .cat-tab[aria-selected="true"] {
+      background: var(--primary) !important;
+      color: var(--primary-foreground) !important;
+      border-color: var(--primary) !important;
+    }
+
+    /* Tooltip */
+    #tree-tooltip {
+      pointer-events: none;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Global Search Header -->
+  <header class="lg:sticky lg:top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-sm">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--content)] flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 28 28" class="w-5 h-5" fill="none" aria-hidden="true">
+            <line x1="14" y1="4" x2="7" y2="9" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+            <line x1="14" y1="4" x2="21" y2="9" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+            <line x1="14" y1="4" x2="14" y2="24" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+            <line x1="7" y1="9" x2="21" y2="9" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+            <line x1="7" y1="9" x2="7" y2="19" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+            <line x1="21" y1="9" x2="21" y2="19" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+            <line x1="7" y1="19" x2="14" y2="24" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+            <line x1="21" y1="19" x2="14" y2="24" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+            <circle cx="14" cy="4" r="2.2" fill="currentColor"/>
+            <circle cx="7" cy="9" r="2" fill="currentColor"/>
+            <circle cx="21" cy="9" r="2" fill="currentColor"/>
+            <circle cx="14" cy="14" r="2.2" fill="currentColor"/>
+            <circle cx="7" cy="19" r="2" fill="currentColor"/>
+            <circle cx="21" cy="19" r="2" fill="currentColor"/>
+            <circle cx="14" cy="24" r="2.2" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-serif-display text-base sm:text-lg font-semibold tracking-tight leading-tight truncate">
+            Etz Chaim <span class="text-[var(--muted-foreground)] font-normal">· Liber 777</span>
+          </h1>
+          <p class="text-xs text-[var(--muted-foreground)] truncate hidden sm:block">
+            Interactive Kabbalistic Tree of Life — 10 Sefirot, 22 Paths &amp; 263 Correspondences
+          </p>
+        </div>
+      </div>
+
+      <!-- Global Search across entire Liber 777 table -->
+      <div class="relative flex-1 sm:flex-initial sm:w-80 md:w-96 min-w-[200px]">
+        <div class="relative flex items-center">
+          <svg class="w-4 h-4 absolute left-3 text-[var(--muted-foreground)] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+          <input
+            id="global-search"
+            type="text"
+            placeholder="Search Tree (e.g. Emerald, Horus, Saturn, Fool)..."
+            class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/40"
+            autocomplete="off"
+          />
+          <button
+            id="global-search-clear"
+            type="button"
+            class="hidden absolute right-2 p-1 text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-xs"
+            aria-label="Clear global search"
+          >✕</button>
+        </div>
+        <div
+          id="global-search-results"
+          class="hidden absolute left-0 right-0 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-xl z-50 divide-y divide-[var(--card-border)]"
+        ></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Left Tree Graphic + Right Liber 777 Inspector -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 lg:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- LEFT COLUMN: Interactive Tree of Life Graphic -->
+    <section
+      id="tree-pane"
+      aria-label="Kabbalistic Tree of Life Graphic"
+      class="lg:col-span-5 xl:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col lg:sticky lg:top-[68px]"
+    >
+      <!-- Compact Controls Bar -->
+      <div class="px-3 py-2.5 border-b border-[var(--card-border)] bg-[var(--content)]/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <!-- Color Scale Switcher -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[var(--muted-foreground)] font-medium mr-0.5">Scale</span>
+          <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden bg-[var(--card)]" role="group" aria-label="Color scale">
+            <button type="button" data-scale="queen" aria-pressed="true" class="seg-btn px-2 py-1 text-xs transition-colors hover:bg-[var(--content)]">Queen</button>
+            <button type="button" data-scale="king" aria-pressed="false" class="seg-btn px-2 py-1 text-xs border-l border-[var(--border)] transition-colors hover:bg-[var(--content)]">King</button>
+            <button type="button" data-scale="emperor" aria-pressed="false" class="seg-btn px-2 py-1 text-xs border-l border-[var(--border)] transition-colors hover:bg-[var(--content)]">Emperor</button>
+            <button type="button" data-scale="empress" aria-pressed="false" class="seg-btn px-2 py-1 text-xs border-l border-[var(--border)] transition-colors hover:bg-[var(--content)]">Empress</button>
+          </div>
+        </div>
+
+        <!-- Path Labels + Overlays -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden bg-[var(--card)]" role="group" aria-label="Path label mode">
+            <button type="button" data-label="letter" aria-pressed="true" class="seg-btn px-2 py-1 text-xs font-hebrew transition-colors hover:bg-[var(--content)]" title="Show Hebrew Letters on Paths">א</button>
+            <button type="button" data-label="key" aria-pressed="false" class="seg-btn px-2 py-1 text-xs tabular-nums border-l border-[var(--border)] transition-colors hover:bg-[var(--content)]" title="Show Key Numbers on Paths">#</button>
+            <button type="button" data-label="symbol" aria-pressed="false" class="seg-btn px-2 py-1 text-xs border-l border-[var(--border)] transition-colors hover:bg-[var(--content)]" title="Show Astrological &amp; Elemental Symbols on Paths">☉</button>
+          </div>
+
+          <button
+            id="toggle-sword"
+            type="button"
+            aria-pressed="false"
+            class="seg-btn px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--card)] transition-colors hover:bg-[var(--content)]"
+            title="Toggle Lightning Flash (Path of the Flaming Sword)"
+          >⚡ Flash</button>
+
+          <button
+            id="toggle-worlds"
+            type="button"
+            aria-pressed="false"
+            class="seg-btn px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--card)] transition-colors hover:bg-[var(--content)]"
+            title="Toggle Four Kabbalistic Worlds"
+          >Worlds</button>
+        </div>
+      </div>
+
+      <!-- Search Match Banner (when active) -->
+      <div id="tree-search-banner" class="hidden px-3 py-1.5 bg-[var(--content)] border-b border-[var(--card-border)] flex items-center justify-between text-xs">
+        <span id="tree-search-banner-text" class="text-[var(--foreground)]"></span>
+        <button id="tree-search-reset" type="button" class="text-[var(--link)] hover:underline font-medium">Clear highlight</button>
+      </div>
+
+      <!-- SVG Canvas Container -->
+      <div class="relative flex-1 flex items-center justify-center px-2 py-3 sm:px-4 sm:py-4 select-none">
+        <svg
+          id="tree-svg"
+          viewBox="-32 0 564 905"
+          class="w-full max-w-[520px] lg:max-h-[calc(100vh-175px)] h-auto block"
+          role="img"
+          aria-label="Interactive Kabbalistic Tree of Life with 10 Sefirot, 22 Paths, Three Veils, and Elemental Keys"
+        ></svg>
+
+        <!-- Floating Hover Tooltip -->
+        <div
+          id="tree-tooltip"
+          class="hidden opacity-0 fixed z-50 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-lg max-w-[240px] text-xs"
+        ></div>
+      </div>
+
+      <!-- Bottom Hint Strip -->
+      <div class="px-3 py-2 border-t border-[var(--card-border)] bg-[var(--content)]/40 flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+        <span>Click any Sefirah, Path, Veil, or Bis key</span>
+        <span id="scale-caption" class="tabular-nums font-medium text-[var(--foreground)]">Queen Scale (Briah)</span>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Liber 777 Dossier Inspector -->
+    <section
+      id="detail-pane"
+      aria-label="Liber 777 Correspondences"
+      class="lg:col-span-7 xl:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col min-w-0"
+    >
+      <!-- Mobile Back-to-Tree Bar (visible only on mobile when viewing details) -->
+      <div id="mobile-back-bar" class="hidden lg:hidden sticky top-0 z-20 px-3 py-2 border-b border-[var(--border)] bg-[var(--content)] flex items-center justify-between">
+        <button id="mobile-back-btn" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--link)]">
+          <span>←</span>
+          <span>Back to Tree of Life</span>
+        </button>
+        <span id="mobile-back-title" class="text-xs font-serif-display font-semibold truncate max-w-[55%]"></span>
+      </div>
+
+      <!-- Node Hero Header -->
+      <div id="inspector-hero" class="p-4 sm:p-5 border-b border-[var(--card-border)] space-y-4"></div>
+
+      <!-- Connected Sefirot / Paths Quick Traversal -->
+      <div id="inspector-connections" class="px-4 sm:px-5 py-2.5 border-b border-[var(--card-border)] bg-[var(--content)]/40"></div>
+
+      <!-- Category Tabs & In-Node Search -->
+      <div class="px-4 sm:px-5 pt-3 pb-2.5 border-b border-[var(--card-border)] space-y-2.5 bg-[var(--card)]">
+        <div
+          id="category-tabs"
+          class="flex items-center gap-1.5 overflow-x-auto pb-1 whitespace-nowrap"
+          role="tablist"
+          aria-label="Correspondence categories"
+        ></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="relative flex-1 min-w-[180px]">
+            <svg class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+            <input
+              id="node-filter"
+              type="text"
+              placeholder="Filter characteristics of this node..."
+              class="w-full pl-8 pr-7 py-1.5 text-xs rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/40"
+              autocomplete="off"
+            />
+            <button
+              id="node-filter-clear"
+              type="button"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              aria-label="Clear filter"
+            >✕</button>
+          </div>
+          <span id="field-count-label" class="text-xs text-[var(--muted-foreground)] tabular-nums shrink-0"></span>
+        </div>
+      </div>
+
+      <!-- Correspondences Table / List -->
+      <div id="correspondences-list" class="divide-y divide-[var(--card-border)]"></div>
+    </section>
+
+  </main>
+
+  <script>
+    // Complete Liber 777 dataset extracted directly from the attached Excel workbook
+    const LIBER_777 = {"columns":[{"id":1,"label":"I. Key Scale","cat":"core"},{"id":2,"label":"II. Hebrew Names of the Paths","cat":"core"},{"id":3,"label":"II. Transliteration of the Hebrew Names of the Paths","cat":"core"},{"id":4,"label":"III. Translation of the Names of the Paths","cat":"core"},{"id":5,"label":"IV. Consciousness of the Adept","cat":"core"},{"id":6,"label":"V. God Names in Assiah","cat":"qabalah"},{"id":7,"label":"VI. Heavens of Assiah","cat":"qabalah"},{"id":8,"label":"VI. Transliteration of the Heavens of Assiah","cat":"qabalah"},{"id":9,"label":"VII. Translation of Heavens of Assiah","cat":"qabalah"},{"id":10,"label":"VII. Meanings of the Symbols","cat":"qabalah"},{"id":11,"label":"VII. Orders of the Qliphoth","cat":"qabalah"},{"id":12,"label":"VII. Transliteration of the Orders of the Qliphoth","cat":"qabalah"},{"id":13,"label":"CXXIII. Translation of the Orders of the Qliphoth","cat":"qabalah"},{"id":14,"label":"IX. The Sword and the Serpent","cat":"core"},{"id":15,"label":"X. Mystic Numbers of the Sephiroth","cat":"core"},{"id":16,"label":"XI. The Elements and their Planetary Rulers","cat":"core"},{"id":17,"label":"XII. Position on the Glyph of the Tree of Life","cat":"core"},{"id":18,"label":"XIII. Paths of the Sefer Yetzirah","cat":"core"},{"id":19,"label":"XIV. General Attribution of the Tarot","cat":"core"},{"id":20,"label":"XV. King Scale Colors (Yod)","cat":"core"},{"id":21,"label":"XV. King Scale Colors (HEX)","cat":"core"},{"id":22,"label":"XVI. Queen Scale Colors (Heh)","cat":"core"},{"id":23,"label":"XVI. Queen Scale Colors (HEX)","cat":"core"},{"id":24,"label":"XVII. Emperor Scale Colors (Vav)","cat":"core"},{"id":25,"label":"XVII. Emperor Scale Colors (HEX)","cat":"core"},{"id":26,"label":"XVIII. Empress Scale Colors (Heh)","cat":"core"},{"id":27,"label":"XVIII. Empress Scale Colors (HEX)","cat":"core"},{"id":28,"label":"XIX. Selection of Egyptian Gods","cat":"pantheons"},{"id":29,"label":"XX. Practical Egyptian Gods","cat":"pantheons"},{"id":30,"label":"XXI. The Perfected Man","cat":"pantheons"},{"id":31,"label":"XXII. Small Selection of Hindu Deities","cat":"pantheons"},{"id":32,"label":"XXIII. The Forty Buddhist Meditations","cat":"pantheons"},{"id":33,"label":"XXIV. Certain of the Hindu/Buddhist Results","cat":"pantheons"},{"id":34,"label":"XXV.-XXXII.","cat":"pantheons"},{"id":35,"label":"XXXIII. Some Scandinavian Gods","cat":"pantheons"},{"id":36,"label":"XXXIV. Some Greek Gods","cat":"pantheons"},{"id":37,"label":"XXXV. Some Roman Gods","cat":"pantheons"},{"id":38,"label":"XXXVI. Selection of Christian Gods (10); Apostles (12); Evangelists(4); and Churches of Asia (7)","cat":"pantheons"},{"id":39,"label":"XXXVII. Hindu Legendary Demons","cat":"pantheons"},{"id":40,"label":"XXXVIII. Animals (Real & Imaginary)","cat":"magick_nature"},{"id":41,"label":"XXXIX. Plants (Real & Imaginary)","cat":"magick_nature"},{"id":42,"label":"XL. Precious Stones","cat":"magick_nature"},{"id":43,"label":"XLI. Magical Weapons","cat":"magick_nature"},{"id":44,"label":"CLXXXVIII. Magical Formulae (see Col. XLI)","cat":"magick_nature"},{"id":45,"label":"XLII. Perfumes","cat":"magick_nature"},{"id":46,"label":"XLIII. Vegetable Drugs","cat":"magick_nature"},{"id":47,"label":"XLIV. Mineral Drugs","cat":"magick_nature"},{"id":48,"label":"XLV. Magical Powers [Western Mysticism]","cat":"magick_nature"},{"id":49,"label":"XLVI. System of Taoism","cat":"pantheons"},{"id":50,"label":"XLVII. Kings and Princes of the Jinn","cat":"goetia_decans"},{"id":51,"label":"XLVIII. Figures Related to Pure Number","cat":"alphabets"},{"id":52,"label":"XLIX. Lineal Figures of the Planets, &c., and Geomancy","cat":"alphabets"},{"id":53,"label":"L. Transcendental Morality (10 Virtues; 7 Deadly Sins; 4 Magic Powers)","cat":"magick_nature"},{"id":54,"label":"LI. The Coptic Alphabet (Majuscule)","cat":"alphabets"},{"id":55,"label":"LI. The Coptic Alphabet (Minuscule)","cat":"alphabets"},{"id":56,"label":"LI. Names of the Coptic Letters","cat":"alphabets"},{"id":57,"label":"LI. Enumeration of the Coptic Alphabet","cat":"alphabets"},{"id":58,"label":"LI. English Equivalent of the Coptic Alphabet","cat":"alphabets"},{"id":59,"label":"LII. Arabic Alphabet","cat":"alphabets"},{"id":60,"label":"LII. Transliteration of the Arabic Alphabet","cat":"alphabets"},{"id":61,"label":"CLXXXIV. Enumeration of the Arabic Alphabet","cat":"alphabets"},{"id":62,"label":"LII. Greek Alphabet (Majuscule)","cat":"alphabets"},{"id":63,"label":"LII. Greek Alphabet (Minuscule)","cat":"alphabets"},{"id":64,"label":"CLXXXV. Enumeration of the Greek Alphabet","cat":"alphabets"},{"id":65,"label":"CLXXXVI. Diseases","cat":"magick_nature"},{"id":66,"label":"LIV. The Letters of the Name","cat":"qabalah"},{"id":67,"label":"LV. The Elements and Senses","cat":"qabalah"},{"id":68,"label":"LVI. The Four Rivers","cat":"qabalah"},{"id":69,"label":"LVI. The Four Rivers (English)","cat":"qabalah"},{"id":70,"label":"LVII. The Four Quarters","cat":"qabalah"},{"id":71,"label":"LVII. The Four Quarters Transliterated","cat":"qabalah"},{"id":72,"label":"LVII. The Four Quarters Direction","cat":"qabalah"},{"id":73,"label":"LVIII. Supreme Elemental Kings","cat":"qabalah"},{"id":74,"label":"LIX. Archangels of the Quarters","cat":"qabalah"},{"id":75,"label":"LIX. Archangels of the Quarters Transliterated","cat":"qabalah"},{"id":76,"label":"LX. Rulers of the Elements","cat":"qabalah"},{"id":77,"label":"LX. Rulers of the Elements Transliterated","cat":"qabalah"},{"id":78,"label":"LXI. Angels of the Elements","cat":"qabalah"},{"id":79,"label":"LXI. Angels of the Elements Transliterated","cat":"qabalah"},{"id":80,"label":"LXII. Kings of the Elemental Spirits","cat":"qabalah"},{"id":81,"label":"LXIII. The Four Worlds","cat":"qabalah"},{"id":82,"label":"LXIII. The Four Worlds Transliterated","cat":"qabalah"},{"id":83,"label":"LXIII. The Four Worlds Meaning","cat":"qabalah"},{"id":84,"label":"LXIV. Secret Names of the Four Worlds","cat":"qabalah"},{"id":85,"label":"LXIV. Secret Names of the Four Worlds Transliterated","cat":"qabalah"},{"id":86,"label":"LXV. Secret Numbers of the Four Worlds","cat":"qabalah"},{"id":87,"label":"LXVI. Spelling of Tetragrammaton in the Four Worlds","cat":"qabalah"},{"id":88,"label":"LXVII. Parts of the Soul","cat":"qabalah"},{"id":89,"label":"LXVII. Parts of the Soul Transliterated","cat":"qabalah"},{"id":90,"label":"LXVIII. The Demon Kings","cat":"qabalah"},{"id":91,"label":"LXIX. The Alchemical Elements","cat":"magick_nature"},{"id":92,"label":"LXX. Attribution of the Pentagram","cat":"tarot_astro"},{"id":93,"label":"LXXI. Court Cards of the Tarot, with the Spheres of their Celestial Dominion - Wands","cat":"tarot_astro"},{"id":94,"label":"LXII. The Court Cards of the Tarot, with the Spheres of their Celestial Dominion Cups","cat":"tarot_astro"},{"id":95,"label":"LXIII. The Court Cards of the Tarot, with the Spheres of their Celestial Dominion Swords.","cat":"tarot_astro"},{"id":96,"label":"LXIV. The Court Cards of the Tarot, with the Spheres of their Celestial Dominion Pantacles.","cat":"tarot_astro"},{"id":97,"label":"LXXV. The Five Elements (Tatwas)","cat":"pantheons"},{"id":98,"label":"LXXV. Descriptions of the Tatwas","cat":"pantheons"},{"id":99,"label":"LXXVI. The Five Skandhas","cat":"pantheons"},{"id":100,"label":"LXXVI. The Five Skandhas (English)","cat":"pantheons"},{"id":101,"label":"CLXXVIII. The Body","cat":"magick_nature"},{"id":102,"label":"CXCI. The Four Noble Truths","cat":"pantheons"},{"id":103,"label":"CXXXIX. Bodily Functions","cat":"magick_nature"},{"id":104,"label":"CXXXIX. Bodily Functions","cat":"magick_nature"},{"id":105,"label":"LXXVII. The Planets","cat":"tarot_astro"},{"id":106,"label":"LXXVII. The Planets' Numbers","cat":"tarot_astro"},{"id":107,"label":"LXXVIII. Intelligences of the Planets","cat":"tarot_astro"},{"id":108,"label":"CXCIV. Intelligences (Transliteration)","cat":"tarot_astro"},{"id":109,"label":"LXXIX. Spirits of the Planets","cat":"tarot_astro"},{"id":110,"label":"CXCIII. Spirits of the Planets Transliteration.","cat":"tarot_astro"},{"id":111,"label":"LXXX. Olympic Planetary Spirits","cat":"tarot_astro"},{"id":112,"label":"LXXXI. Metals","cat":"magick_nature"},{"id":113,"label":"LXXXII. The Noble Eightfold Path","cat":"pantheons"},{"id":114,"label":"CXCII. The Noble Eightfold Path (English)","cat":"pantheons"},{"id":115,"label":"LXXXIII. Attribution of the Hexagram","cat":"tarot_astro"},{"id":116,"label":"LXXXIV. Divine Names of Briah","cat":"qabalah"},{"id":117,"label":"LXXXIV. Divine Names of Briah Transliteration","cat":"qabalah"},{"id":118,"label":"LXXXV. Angels of Briah","cat":"qabalah"},{"id":119,"label":"LXXXV. Angels of Briah Transliteration","cat":"qabalah"},{"id":120,"label":"LXXXVI. Choirs of Angels in Briah","cat":"qabalah"},{"id":121,"label":"LXXXVI. Choirs of Angels in Briah Transliteration","cat":"qabalah"},{"id":122,"label":"LXXXVII. Palaces in Briah","cat":"qabalah"},{"id":123,"label":"LXXXVII. Palaces in Briah Transliteration","cat":"qabalah"},{"id":124,"label":"LXXXVIII. Palaces in Briah Translation","cat":"qabalah"},{"id":125,"label":"LXXXIX. Revolutions of אהיה in Briah","cat":"qabalah"},{"id":126,"label":"XC. The 42-fold Name which Revolves in the Palaces of Yetzirah","cat":"qabalah"},{"id":127,"label":"XCI. The Saints or Adepts of the Hebrews","cat":"qabalah"},{"id":128,"label":"XCII. The Angelic Functions in the World of Yetzirah","cat":"qabalah"},{"id":129,"label":"XCIII. The Heavens of Assiah","cat":"qabalah"},{"id":130,"label":"XCIII. The Heavens of Assiah Transliterated","cat":"qabalah"},{"id":131,"label":"XCIV. The Heavens of Assiah English","cat":"qabalah"},{"id":132,"label":"XCV. Contents of the Heavens of Assiah","cat":"qabalah"},{"id":133,"label":"XCVI. The Revolutions of יהוה in Yetzirah","cat":"qabalah"},{"id":134,"label":"XCVII. Parts of the Soul","cat":"qabalah"},{"id":135,"label":"XCVII. Parts of the Soul Transliterated","cat":"qabalah"},{"id":136,"label":"XCVIII. Parts of the Soul English","cat":"qabalah"},{"id":137,"label":"XCIX. Archangels of Assiah","cat":"qabalah"},{"id":138,"label":"XCIX. Archangels of Assiah Transliterated","cat":"qabalah"},{"id":139,"label":"C. Angels of Assiah","cat":"qabalah"},{"id":140,"label":"C. Angels of Assiah Transliterated","cat":"qabalah"},{"id":141,"label":"CI. Angels of Assiah English","cat":"qabalah"},{"id":142,"label":"CII. Revolutions of Adonai in Assiah","cat":"qabalah"},{"id":143,"label":"CIII. The Ten Divisions of the Body of God","cat":"qabalah"},{"id":144,"label":"CIV. The Ten Earths in Seven Palaces","cat":"qabalah"},{"id":145,"label":"CIV. Ten Earths in Seven Palaces Transliterated","cat":"qabalah"},{"id":146,"label":"CV. Ten Earths in Seven Palaces English","cat":"qabalah"},{"id":147,"label":"CVI. Ten Hells in Seven Palaces","cat":"qabalah"},{"id":148,"label":"CVI. Ten Hells in Seven Palaces Transliterated","cat":"qabalah"},{"id":149,"label":"CVII. Ten Hells in Seven Palaces English","cat":"qabalah"},{"id":150,"label":"CVIII. Some Princes of the Qliphoth","cat":"qabalah"},{"id":151,"label":"CVIII. Some Princes of the Qliphoth Transliterated","cat":"qabalah"},{"id":152,"label":"CIX. Kings of Edom","cat":"qabalah"},{"id":153,"label":"CIX. Kings of Edom Transliterated","cat":"qabalah"},{"id":154,"label":"CIX. Dukes of Edom","cat":"qabalah"},{"id":155,"label":"CIX. Dukes of Edom Transliterated","cat":"qabalah"},{"id":156,"label":"CX. Elements and Quarters per the Sepher Yetzirah","cat":"qabalah"},{"id":157,"label":"CXI. Sephirothic Colors per Dr. Jellinek","cat":"core"},{"id":158,"label":"CXII. Alchemical Tree of Life","cat":"magick_nature"},{"id":159,"label":"CXII. Alchemical Tree of Life","cat":"magick_nature"},{"id":160,"label":"CXIII. Alchemical Metals","cat":"magick_nature"},{"id":161,"label":"CXIV. Passwords of the Grades","cat":"magick_nature"},{"id":162,"label":"CXV. Officers in a Masonic Lodge","cat":"magick_nature"},{"id":163,"label":"CXVI. Egyptian Attribution of Parts of the Soul","cat":"pantheons"},{"id":164,"label":"CXVII. The Soul (Hindu)","cat":"pantheons"},{"id":165,"label":"CXVIII. The Chakras","cat":"pantheons"},{"id":166,"label":"CXVIII. The Chakras Meaning","cat":"pantheons"},{"id":167,"label":"CXIX. The Ten Fetters (Buddhism)","cat":"pantheons"},{"id":168,"label":"CXIX. The Ten Fetters (English)","cat":"pantheons"},{"id":169,"label":"CXX. Magical Images of the Sephiroth","cat":"core"},{"id":170,"label":"CXXI. Grades of the Order","cat":"core"},{"id":171,"label":"CXXI. Names of the Grades","cat":"core"},{"id":172,"label":"CXXI. Orders of the Grades","cat":"core"},{"id":173,"label":"CXXII. The Ten Plagues of Egypt","cat":"qabalah"},{"id":174,"label":"CXXIV. The Heavenly Hexagram","cat":"qabalah"},{"id":175,"label":"CXXV. Seven Hells of the Arabs","cat":"qabalah"},{"id":176,"label":"CXXVI. Inhabitants of the Seven Hells of the Arabs","cat":"qabalah"},{"id":177,"label":"CXXVII. Seven Heavens of the Arabs","cat":"qabalah"},{"id":178,"label":"CXXVIII. Seven Heavens of the Arabs, English","cat":"qabalah"},{"id":179,"label":"CXXIX. Pairs of Angels Ruling Wands","cat":"tarot_astro"},{"id":180,"label":"CXXX. Pairs of Angels Ruling Cups","cat":"tarot_astro"},{"id":181,"label":"CXXXI. Pairs of Angels Ruling Swords","cat":"tarot_astro"},{"id":182,"label":"CXXXII. Pairs of Angels Ruling Coins","cat":"tarot_astro"},{"id":183,"label":"CXXXIII. Titles and Attributions of the Wand Suit","cat":"tarot_astro"},{"id":184,"label":"CXXXIV. Titles and Attributions of the Chalice Suit","cat":"tarot_astro"},{"id":185,"label":"CXXXV. Titles and Attributions of the Sword Suit.","cat":"tarot_astro"},{"id":186,"label":"CXXXVI. Titles and Attributions of the Pantacle Suit","cat":"tarot_astro"},{"id":187,"label":"CXXXVII. Signs of the Zodiac","cat":"tarot_astro"},{"id":188,"label":"CXXXVII. Signs of the Zodiac","cat":"tarot_astro"},{"id":189,"label":"CXXXVIII. Planets Governing the Signs of the Zodiac","cat":"tarot_astro"},{"id":190,"label":"CXXXIX. Planets Exalted in the Signs of the Zodiac","cat":"tarot_astro"},{"id":191,"label":"Superior Planetary Governors","cat":"tarot_astro"},{"id":192,"label":"Superior Planetary Governors","cat":"tarot_astro"},{"id":193,"label":"CXL. Twelve Banners of the Name","cat":"tarot_astro"},{"id":194,"label":"CXLI. Twelve Tribes","cat":"tarot_astro"},{"id":195,"label":"CXLI. Twelve Tribes Transliterated","cat":"tarot_astro"},{"id":196,"label":"CXLII. Angels Ruling Houses","cat":"tarot_astro"},{"id":197,"label":"CXLII. Angels Ruling Houses Transliterated","cat":"tarot_astro"},{"id":198,"label":"CXLIII. Twelve Lesser Assistant Angels in the Signs","cat":"tarot_astro"},{"id":199,"label":"CXLIII. Twelve Lesser Assistant Angels in the Signs (Transl).","cat":"tarot_astro"},{"id":200,"label":"CXXXIX. Angels Lords of the Triplicity in the Signs by Day","cat":"tarot_astro"},{"id":201,"label":"CXXXIX. Eng","cat":"tarot_astro"},{"id":202,"label":"CXL. Angels Lords of the Triplicity in the Signs by Night","cat":"tarot_astro"},{"id":203,"label":"CXL. Eng","cat":"tarot_astro"},{"id":204,"label":"CXLVI. Angels of the Decans (Ascendent)","cat":"tarot_astro"},{"id":205,"label":"CXLVI. Eng","cat":"tarot_astro"},{"id":206,"label":"CXLVII. Angels of the Decans (Succedent)","cat":"tarot_astro"},{"id":207,"label":"CXLVII. Eng","cat":"tarot_astro"},{"id":208,"label":"CXLVIII. Angels of the Decans (Cadent)","cat":"tarot_astro"},{"id":209,"label":"CXLVIII. Eng","cat":"tarot_astro"},{"id":210,"label":"CXLIX. Magical Images of the Decans (Ascendent)","cat":"tarot_astro"},{"id":211,"label":"CL. Magical Images of the Decans (Succedent)","cat":"tarot_astro"},{"id":212,"label":"CLI. Magical Images of the Decans (Cadent)","cat":"tarot_astro"},{"id":213,"label":"CLII. Perfumes (Ascendent)","cat":"tarot_astro"},{"id":214,"label":"CLIII. Perfumes (Succedent)","cat":"tarot_astro"},{"id":215,"label":"CLIV. Perfumes (Cadent)","cat":"tarot_astro"},{"id":216,"label":"CLV. Goetic Demons of Decans by Day (Ascendant)","cat":"goetia_decans"},{"id":217,"label":"CLV. Transl.","cat":"goetia_decans"},{"id":218,"label":"CLV. Number","cat":"goetia_decans"},{"id":219,"label":"CLV. Planet","cat":"goetia_decans"},{"id":220,"label":"CLVI. Image.","cat":"goetia_decans"},{"id":221,"label":"CLVII. Goetic Demons of the Decans by Day (Succedent)","cat":"goetia_decans"},{"id":222,"label":"CLVII. Transl.","cat":"goetia_decans"},{"id":223,"label":"CLVII. Number","cat":"goetia_decans"},{"id":224,"label":"CLVII. Planet","cat":"goetia_decans"},{"id":225,"label":"CLVIII. Image","cat":"goetia_decans"},{"id":226,"label":"CLIX. Goetic Demons of the Decans by Day (Cadent)","cat":"goetia_decans"},{"id":227,"label":"CLIX. Transl.","cat":"goetia_decans"},{"id":228,"label":"CLIX. Number","cat":"goetia_decans"},{"id":229,"label":"CLIX. Planet","cat":"goetia_decans"},{"id":230,"label":"CLX. Image","cat":"goetia_decans"},{"id":231,"label":"CLXI. Goetic Demons of the Decans by Night (Ascendant)","cat":"goetia_decans"},{"id":232,"label":"CLXI. Transl.","cat":"goetia_decans"},{"id":233,"label":"CLXI. Number","cat":"goetia_decans"},{"id":234,"label":"CLXI. Planet","cat":"goetia_decans"},{"id":235,"label":"CLXII. Image","cat":"goetia_decans"},{"id":236,"label":"CLXIII. Goetic Demons of the Decans by Night (Succedent)","cat":"goetia_decans"},{"id":237,"label":"CLXIII. Transl.","cat":"goetia_decans"},{"id":238,"label":"CLXIII. Number","cat":"goetia_decans"},{"id":239,"label":"CLXIII. Planet","cat":"goetia_decans"},{"id":240,"label":"CLXIV. Image","cat":"goetia_decans"},{"id":241,"label":"CLXV. Goetic Demons of the Decans by Night (Cadent)","cat":"goetia_decans"},{"id":242,"label":"CLXV. Transl.","cat":"goetia_decans"},{"id":243,"label":"CLXV. Number","cat":"goetia_decans"},{"id":244,"label":"CLXV. Planet","cat":"goetia_decans"},{"id":245,"label":"CLXVI. Image","cat":"goetia_decans"},{"id":246,"label":"CLXVII. Egyptian Gods of the Zodiac (Asc. Decans)","cat":"goetia_decans"},{"id":247,"label":"CLXVIII. Egyptian Names of Asc. Decans.","cat":"goetia_decans"},{"id":248,"label":"CLXIX. Egyptian Gods of the Zodiac (Succedent)","cat":"goetia_decans"},{"id":249,"label":"CLXX. Egyptian Names of the Succedent Decans","cat":"goetia_decans"},{"id":250,"label":"CLXXI. Egyptian Gods of the Zodiac (Cadent)","cat":"goetia_decans"},{"id":251,"label":"CLXXII. Egyptian Names of the Cadent Decans","cat":"goetia_decans"},{"id":252,"label":"CLXXIII. Genii of the Twelve Hours","cat":"goetia_decans"},{"id":253,"label":"CLXXIV. The Mansions of the Moon","cat":"tarot_astro"},{"id":254,"label":"CLXXV. Hebrew Letters","cat":"alphabets"},{"id":255,"label":"CLXXVI. Hebrew Letters Numerical Value","cat":"alphabets"},{"id":256,"label":"CLXXVII. Hebrew Letters Yetziratic Attribution","cat":"alphabets"},{"id":257,"label":"CLXXVIII. Geomantic Intelligences (Hebrew)","cat":"tarot_astro"},{"id":258,"label":"CLXXVIII. Geomantic Intelligences (Transliterated)","cat":"tarot_astro"},{"id":259,"label":"CLXXIX. Numbers printed on Tarot Trumps","cat":"tarot_astro"},{"id":260,"label":"CLXXX. Title of Tarot Trumps","cat":"tarot_astro"},{"id":261,"label":"CLXXXI. Correct Design of Tarot Trumps","cat":"tarot_astro"},{"id":262,"label":"CLXXXII. The Human Body","cat":"magick_nature"},{"id":263,"label":"CLXXXIII. Legendary Orders of Being","cat":"pantheons"}],"nodes":[{"key":"0","type":"veil","hebrew":"אין\n אין סוף\n אין סוף אור","name":"Ain\n Ain Soph\n Ain Soph Aur","translation":"Nothing\n No Limit\n Limitless LVX","letter":"","symbol":"","symbolMeaning":"","position":"","conn":null,"mysticNumber":"0","tarot":"","tarotTrump":"","tarotNum":"","yetzirah":"","godName":"","scales":{"king":{"desc":"","hex":"#D4AF37"},"queen":{"desc":"","hex":"#D4AF37"},"emperor":{"desc":"","hex":"#8B7355"},"empress":{"desc":"","hex":"#6E6A5E"}},"fields":{"1":"0","2":"אין\n אין סוף\n אין סוף אור","3":"Ain\n Ain Soph\n Ain Soph Aur","4":"Nothing\n No Limit\n Limitless LVX","12":"Qemetiel\n Belia'al\n A'athiel","13":"Crowd of Gods\n Worthlessness\n Uncertainty","15":"0","28":"Harpocrates, Amoun, Nuith [[Nuit and Hadit]]","29":"Heru-pa-Kraath","30":"The Hair (Nu)","31":"AUM","32":"Nothing and Neither P nor p'\n Space\n Consciousness","33":"Nerodha-samapatti, Nirvikalpa- samadhi, Shiva darshana","34":"Arbitrarily numbered, this column is reserved for the addition of other pantheons …","36":"Pan","39":"Text reads:","40":"[[Dragon]]","41":"[[Lotus, Rose]]","42":"[[Star Sapphire, Black Diamond]]","43":"[[No attribution possible]]","44":"LASTAL. M . . . . M","45":"[[No attribution possible]]","47":"Carbon","48":"The Supreme Attainment [[Vision of No Difference]]","49":"The Tao or Great Extreme of the Yi King","50":"Text reads:","52":"The Circle","163":"Hammemit","170":"0□=0°"}},{"key":"1","type":"sefirah","hebrew":"כתר","name":"Kether","translation":"Crown","letter":"","symbol":"♆","symbolMeaning":"Sphere of the Primum Mobile","position":"1st Plane - Middle Pillar","conn":null,"mysticNumber":"1","tarot":"The 4 Aces","tarotTrump":"","tarotNum":"","yetzirah":"Admirable or hidden intelligence","godName":"אהיה","scales":{"king":{"desc":"Brilliance","hex":"#FFFFFF"},"queen":{"desc":"White brilliance","hex":"#FFFFFF"},"emperor":{"desc":"White brilliance","hex":"#FFFFFF"},"empress":{"desc":"White flecked gold","hex":"#FFECB3"}},"fields":{"1":"1","2":"כתר","3":"Kether","4":"Crown","5":"הוא","6":"אהיה","7":"ראשית הגלגלים","8":"Reshith H'Gilgalim","9":"Sphere of the Primum Mobile","11":"תאומיאל","12":"Thaumiel","13":"Dual Contending Forces, Twins of God","15":"1","16":"Root of 🜁","17":"1st Plane - Middle Pillar","18":"Admirable or hidden intelligence","19":"The 4 Aces","20":"Brilliance","21":"#FFFFFF","22":"White brilliance","23":"#FFFFFF","24":"White brilliance","25":"#FFFFFF","26":"White flecked gold","27":"#FFECB3","28":"Ptah, Asar un Nefer, Hadith [[Heru-Ra-Ha]]","29":"Ptah","30":"The Face (Disk) & The Neck (Asi)","31":"Parabrahm [[Shiva, Brahma]]","32":"Indifference","33":"Unity with Brahma, Atma darshana","35":"Wotan","36":"Zeus, Ikarus","37":"Jupiter","38":"God the 3 in 1","39":"Insufficient Information","40":"God [[Swan, Hawk]]","41":"Almond in Flower [[Banyan]]","42":"Diamond","43":"Swastika or Fylfot Cross, Crown [[The Lamp]]","45":"Ambergris","46":"Elixir Vitæ","47":"Aur. Pot.","48":"Union with God","49":"Shang Ti (also the Tao)","52":"The Point","53":"Pyrrho-Zoroastrianusm","54":"Ⲋ","55":"ⲋ","56":"Sou","57":"6","58":"St","59":"(The three lost fathers)","64":"31","65":"Death","116":"אל","117":"El","118":"יהואל","119":"Yehuel","120":"שרפים","121":"Seraphim","122":"היכל קדוש קדשים","123":"Hekel Qadosh Qadeshim","124":"Palace of the Holy of Holies","125":"אהיה","126":"אב","127":"Messias Filius David","128":"Above it stood the seraphim: Six wings","129":"ערבות","130":"Araboth","131":"Plain","132":"Blessings, all good things","133":"יהוה","134":"יחידה","135":"Yechidah","136":"The Self","137":"מטטרון","138":"Metatron","139":"חיות הקדש","140":"Chaioth ha-Qodesh","141":"Holy Living Creatures","142":"אדני","143":"Skull","144":"ארץ","145":"Aretz","146":"Earth (Dry)","147":"שאול","148":"Sheol","149":"Grave","150":"הסתן וםלך","151":"Satan and Molech","156":"רוה אלהים חיים","157":"Concealed Light","158":"Symbol of Mercury with downward-pointing arrow under cross (hermaphroditic?)","159":"Mercurius Hermaphroditus","160":"Metallic Radix.","161":"Silence","162":"Past Master","163":"Kha, or Yekh","164":"Atma","165":"Sahasrara","166":"Above Head","167":"Aruparga","168":"Desire for immaterial immortality","169":"Ancient bearded king seen in profile","170":"10°=1□","171":"Ipsissimus","172":"3rd Order","173":"Death of the First-born","174":"♃","175":"Háwiyah","176":"Hypocrites","177":"Dar al-Jalai","178":"House of Glory Made of Pearls","183":"The root of the powers of fire.","184":"The Root of the Powers of Water","185":"The Root of the Powers of Air","186":"The Root of the Powers of Earth"}},{"key":"2","type":"sefirah","hebrew":"חכמה","name":"Chokmah","translation":"Wisdom","letter":"","symbol":"♅","symbolMeaning":"Sphere of the Zodiac","position":"2nd Plane - Right Pillar","conn":null,"mysticNumber":"3","tarot":"The 4 Twos - Kings / Knights","tarotTrump":"","tarotNum":"","yetzirah":"Illuminating Intelligence","godName":"יה","scales":{"king":{"desc":"Pure soft blue","hex":"#87CEEB"},"queen":{"desc":"Grey","hex":"#808080"},"emperor":{"desc":"Blue pearl grey, like mother-of pearl","hex":"#8DA399"},"empress":{"desc":"White, flecked red, blue, and yellow","hex":"#FFFFFF"}},"fields":{"1":"2","2":"חכמה","3":"Chokmah","4":"Wisdom","6":"יה","7":"מזלות","8":"Mazlot","9":"Sphere of the Zodiac","11":"עוגואל","12":"Ghagiel","13":"Hinderers","15":"3","16":"Root of 🜂","17":"2nd Plane - Right Pillar","18":"Illuminating Intelligence","19":"The 4 Twos - Kings / Knights","20":"Pure soft blue","21":"#87CEEB","22":"Grey","23":"#808080","24":"Blue pearl grey, like mother-of pearl","25":"#8DA399","26":"White, flecked red, blue, and yellow","27":"#FFFFFF","28":"Amoun, Thoth, Nuith [Zodiac]","29":"Isis (as Wisdom)","30":"The Face (Disk) & The Neck (Asi)","31":"Shiva, Vishnu, Akasa, Lingam","32":"Joy","34":"In 777 the text reads:","35":"Odin","36":"Athena, Uranus","37":"Janus [[Mercury]]","38":"God the Father, who guides Parliament","40":"Man","41":"Amaranth [[Mistletoe, Bo or Pipal Tree]]","42":"Star Ruby, Turquoise","43":"Lingam, the Inner Robe of Glory [[The Word]]","44":"VIAOV","45":"Musk","46":"Hashish [[Cocaine]]","47":"Phosphorus","48":"The Vision of God face to face [[Vision of Antinomies]]","49":"The Yang and Khien","51":"The Cross","52":"The Line, also the Cross","53":"Devotion","54":"Ϭ","55":"ϭ","56":"Gima","58":"Sz","59":"(The three lost fathers)","62":"[Σ]","63":"[σ]","64":"200","65":"Insanity","116":"אל","117":"El","118":"רפאל","119":"Raphael","120":"אופנים","121":"Auphanim","122":"היכל קדוש קדשים","123":"Hekel Qadosh Qadeshim","124":"Palace of the Holy of Holies","125":"אההי","126":"ני","127":"Mosheh","128":"Above it stood the seraphim: Six wings","129":"ערבות","130":"Araboth","131":"Plain","132":"Blessings, all good things","133":"יההו","134":"חיה","135":"Chiah","136":"The Life","137":"רציאל","138":"Ratziel","139":"אופנים","140":"Auphanim","141":"Wheels","142":"אדין","143":"Right brain","144":"ארץ","145":"Aretz","146":"Earth (Dry)","147":"שאול","148":"Sheol","149":"Grave","150":"סמאל","151":"Samael","156":"Air","157":"Sky Blue","158":"🜍","159":"Sulfur","160":"Lead (Saturn)","161":"אב","162":"Past Master","163":"Khai, or Ka","164":"Buddhi","165":"Ajna","166":"Pineal Gland","167":"Vikkikika","168":"Skeptical doubt","169":"Almost any male image shows some aspect of Chokmah","170":"9°=2□","171":"Magus","172":"3rd Order","173":"Locusts","174":"☿","175":"Háwiyah","176":"Hypocrites","177":"Dar al-Jalai","178":"House of Glory Made of Pearls","179":"דניאל והואל","180":"חבויה איעאל","181":"מבהאל יזלאל","182":"ושריה לכבאל","183":"♂ in ♈; The Lord of Dominion","184":"♀ in ♋; The Lord of Love","185":"☽ in ♎; The Lord of Peace Restored (Peace)","186":"♃ in ♑; The Lord of Harmonious Change (Change)"}},{"key":"3","type":"sefirah","hebrew":"בינה","name":"Binah","translation":"Understanding","letter":"","symbol":"♄","symbolMeaning":"Sphere of Saturn","position":"2nd Plane - Left Pillar","conn":null,"mysticNumber":"6","tarot":"The 4 Threes - Queens","tarotTrump":"","tarotNum":"","yetzirah":"Sanctifying Intelligence","godName":"יהוה אלהים","scales":{"king":{"desc":"Crimson","hex":"#DC143C"},"queen":{"desc":"Black","hex":"#000000"},"emperor":{"desc":"Dark brown","hex":"#654321"},"empress":{"desc":"Grey flecked pink","hex":"#C4C4C4"}},"fields":{"1":"3","2":"בינה","3":"Binah","4":"Understanding","6":"יהוה אלהים","7":"שבתאי","8":"Shabbathai","9":"Sphere of Saturn","11":"סאתאריאל","12":"Satariel","13":"Concealers","15":"6","16":"Root of 🜄","17":"2nd Plane - Left Pillar","18":"Sanctifying Intelligence","19":"The 4 Threes - Queens","20":"Crimson","21":"#DC143C","22":"Black","23":"#000000","24":"Dark brown","25":"#654321","26":"Grey flecked pink","27":"#C4C4C4","28":"Maut,Isis,Nephthy","29":"Nephthys","30":"The Face (Disk) & The Neck (Asi)","31":"Bhavani (All Sakti), Prana (Force), Yoni","32":"Compassion","34":"We have insufficient knowledge of the attributions of Assyrian, Syrian, Mongolian, Tibetan, Mexican, Zend, South Sea, West African, etc.","35":"Frigga","36":"Cybele, Demeter, Rhea, Heré, Kronos, Pyché","37":"Juno, Cybele, Hecate","38":"The Virgin Mary","40":"Woman [[Bee]]","41":"Cypress, Opium Poppy [[Lotus, Lily, Ivy]]","42":"Star Sapphire, Pearl","43":"Yoni, the Outer Robe of Concealment [[The Cup, the Shining Star]]","44":"BABALON. VITRIOL","45":"Myrrh, Civet","46":"Belladonna, Soma","47":"Silver","48":"The Vision of Sorrow [[Vision of Wonder]]","49":"Kwan-se-on, The Yin and Khwan","50":"Column left blank due to transcriber's complete ignorance of Arabic. May be restored at some point, but then again maybe not; in any case, don't hold your breath.","51":"The Triangle","52":"The Plane, also the Diamond, Oval, Circle, and other Yoni Symbols","53":"Silence","54":"Ϯ","55":"ϯ","56":"Ti","58":"Tt","59":"(The three lost fathers)","65":"Dementia (Amnesia)","116":"אל","117":"El","118":"כרוביאל","119":"Kerubiel","120":"כרובים","121":"Kerubim","122":"היכל קדוש קדשים","123":"Hekel Qadosh Qadeshim","124":"Palace of the Holy of Holies","125":"איהה","126":"טץ","127":"Enoch","128":"Above it stood the seraphim: Six wings","129":"ערבות","130":"Araboth","131":"Plain","132":"Blessings, all good things","133":"יוהה","134":"נשמה","135":"Neshamah","136":"The Intuition","137":"צאפקיאל","138":"Tzaphkiel","139":"אראלים","140":"Aralim","141":"Active Ones, Thrones","142":"אןיד","143":"Left brain","144":"ארץ","145":"Aretz","146":"Earth (Dry)","147":"שאול","148":"Sheol","149":"Grave","150":"אשת זנונים","151":"Ashet Zanunim","156":"Water and Earth","157":"Yellow","158":"⊖","159":"Salt","160":"Iron (Mars)","161":"דב","162":"Past Master","163":"Ba, or Baie","164":"Higher Manas","165":"Visuddhi","166":"Larynx","167":"Rupraga","168":"Desire for bodily immortality","169":"Almost any female image shows some aspect of Binah","170":"8°=3□","171":"Magister Templi","172":"3rd Order","173":"Darkness","174":"☽ (♄ in Daath)","175":"Háwiyah","176":"Hypocrites","177":"Dar al-Jalai","178":"House of Glory Made of Pearls","179":"עממיה ההשיה","180":"יבמיה ראהאל","181":"הקמיה הריאל","182":"להחיה יחויה","183":"☉ in ♈; Established Strength (Virtue)","184":"☿ in ♋; Abundance","185":"♄ in ♎; Sorrow","186":"♂ in ♑; Material Works (Works)"}},{"key":"4","type":"sefirah","hebrew":"חסד","name":"Chesed","translation":"Mercy","letter":"","symbol":"♃","symbolMeaning":"Sphere of Jupiter","position":"3rd Plane - Right Pillar","conn":null,"mysticNumber":"10","tarot":"The 4 Fours","tarotTrump":"","tarotNum":"","yetzirah":"Measuring Cohesive or Receptacular Intelligence","godName":"אל","scales":{"king":{"desc":"Deep violet","hex":"#9400D3"},"queen":{"desc":"Blue","hex":"#0000FF"},"emperor":{"desc":"Deep purple","hex":"#9932CC"},"empress":{"desc":"Deep azure flecked yellow","hex":"#1E90FF"}},"fields":{"1":"4","2":"חסד","3":"Chesed","4":"Mercy","6":"אל","7":"צדק","8":"Tzedeq","9":"Sphere of Jupiter","11":"געסכלה","12":"Gha'agsheklah","13":"Breakers in Pieces","15":"10","16":"🜄","17":"3rd Plane - Right Pillar","18":"Measuring Cohesive or Receptacular Intelligence","19":"The 4 Fours","20":"Deep violet","21":"#9400D3","22":"Blue","23":"#0000FF","24":"Deep purple","25":"#9932CC","26":"Deep azure flecked yellow","27":"#1E90FF","28":"Amoun,Isis [[Hathoor]]","29":"Amoun","30":"The Arms (Neith)","31":"Indra, Brahma","32":"Friendliness","35":"Wotan","36":"Poseidon [[Zeus]]","37":"Jupiter [[Libitina]]","38":"God the Rain-Maker, God the Farmer's Friend","40":"Unicorn","41":"Olive, Shamrock [[Opium Poppy]]","42":"Amethyst, Sapphire [[Lapis Lazuli]]","43":"The Wand, Sceptre, or Crook","44":"IHVH","45":"Cedar","46":"Opium","48":"The Vision of Love","51":"Tetrahedron or Pyramid, Cross","52":"The Solid Figure","53":"Obediance","54":"Ⲏ","55":"ⲏ","56":"Heta","57":"8","58":"AE","59":"ث","60":"thä","61":"500","62":"[Ε]","63":"[ε]","65":"Dropsy","116":"מצפץ","117":"Metzphutz","118":"צדקיאל","119":"Tzadqiel","120":"שיננים","121":"Shinanim","122":"היכל אהבה","123":"Hekel Ahbah","124":"Palace of Love","125":"ההיא","126":"קרעשטן","127":"Abraham","128":"Six wings","129":"מכון","130":"Makhon","131":"Emplacement","132":"Snow, rain, spirit of life, blessings","133":"הויה","134":"רוח","135":"Ruach","136":"The Intellect","137":"צדקיאל","138":"Tzadkiel","139":"חשםלים","140":"Chashmalim","141":"Brilliant Ones","142":"איןד","143":"Right arm","144":"אדמה","145":"Adamah","146":"Red Earth","147":"אבדון","148":"Abaddon","149":"Perdition","151":"Lucifuge","152":"יובב בצרה","153":"Jobab of Bozrah","154":"אהליבמה","155":"Aholibamah","156":"Fire","157":"White","158":"☾","159":"Silver","160":"Silver (Luna)","161":"אט","162":"Worshipful Master","163":"Aib","164":"Lower Manas","165":"Anahata","166":"Heart","167":"Silabata Paramesa","168":"Clinging to rules and ritual","169":"A mighty crowned and enthroned king.","170":"7°=4□","171":"Adeptus Exemptus","172":"2nd Order","173":"Hail and Fire","174":"♂","175":"Jahim","176":"Pagans/Idolators","177":"Dar as-Salaam","178":"House of Rest or Peace Made of Rubies and Jacinths","179":"ניתאל ננאאל","180":"מומיה הייאל","181":"כליאל לאויה","182":"מנדאל הוקיה","183":"♀ in ♈; Perfected Work (Completion)","184":"☽ in ♋; Blended Pleasure (Luxury)","185":"♃ in ♎; Rest from Strife (Truce)","186":"☉ in ♑; Earthly Power (Power)"}},{"key":"5","type":"sefirah","hebrew":"גבורה","name":"Geburah","translation":"Strength","letter":"","symbol":"♂","symbolMeaning":"Sphere of Mars","position":"3rd Plane - Left Pillar","conn":null,"mysticNumber":"15","tarot":"The 4 Fives","tarotTrump":"","tarotNum":"","yetzirah":"Radical Intelligence.","godName":"אלהים גבור","scales":{"king":{"desc":"Orange","hex":"#FFA500"},"queen":{"desc":"Scarlet red","hex":"#FF2400"},"emperor":{"desc":"Bright scarlet","hex":"#FF2400"},"empress":{"desc":"Red flecked black","hex":"#8B0000"}},"fields":{"1":"5","2":"גבורה","3":"Geburah","4":"Strength","6":"אלהים גבור","7":"מאדים","8":"Madim","9":"Sphere of Mars","11":"גולחב","12":"Golachab","13":"Burners","15":"15","16":"🜂","17":"3rd Plane - Left Pillar","18":"Radical Intelligence.","19":"The 4 Fives","20":"Orange","21":"#FFA500","22":"Scarlet red","23":"#FF2400","24":"Bright scarlet","25":"#FF2400","26":"Red flecked black","27":"#8B0000","28":"Horus,Nephthys","29":"Horus","30":"The Arms (Neith)","31":"Vishnu, Varruna-Avatar","32":"Death","35":"Thor","36":"Ares, Hades","37":"Mars","38":"Christ coming to Judge the World","40":"Basilisk","41":"Oak, Nux Vomica, Nettle [[Hickory]]","42":"Ruby","43":"The Sword, Spear, Scourge, or Chain","44":"AGLA. ALHIM","45":"Tobacco","46":"Nux Vomica, Nettle [[Cocaine, Atropine]]","47":"Iron, Sulphur","48":"The Vision of Power","51":"The Rose","52":"The Tesseract","53":"Energy","54":"Ⲫ","55":"ⲫ","56":"Phi","57":"500","58":"Ph","59":"خ","60":"khā","61":"600","62":"[Φ]","63":"[φ]","64":"500","65":"Fever","116":"יהוד","117":"Yehud","118":"תרשיש","119":"Tharshish","120":"תרשישים","121":"Tharshishim","122":"היכל זכות","123":"Hekel Zakoth","124":"Palace of Merit","125":"ההאי","126":"כגריכש","127":"Jacob","128":"One : with two","129":"מעון","130":"Maon","131":"Residence","132":"Angels singing in Divine Presence","133":"ההוי","134":"רוח","135":"Ruach","136":"The Intellect","137":"כמאל","138":"Kamael","139":"שרפים","140":"Seraphim","141":"Fiery Serpents","142":"אידן","143":"Left arm","144":"גיא","145":"Gia","146":"Undulating Ground","147":"בארשחת","148":"Bar Shachath","149":"Clay of Death","150":"אשתרות","151":"Ashtaroth","152":"השם תימני","153":"Husham of Temani","154":"אלה","155":"Elah","156":"Height","157":"Red","158":"☉","159":"Gold (Sol)","160":"Gold (Sol)","161":"יה","162":"Senior Warden","163":"Aib","164":"Lower Manas","165":"Anahata","166":"Heart","167":"Patigha","168":"Hatred","169":"A mighty warrior in his chariot, armed and crowned.","170":"6°=5□","171":"Adeptus Major","172":"2nd Order","173":"Boils","174":"♀","175":"Sakar","176":"Guebres","177":"Jannat al-Maawa","178":"Garden of Mansions Made of Yellow Copper","179":"יליאל והואל","180":"פהליה לוויח","181":"חעמיה אניאל","182":"פויאל מבהיה","183":"♄ in ♌; Strife","184":"♂ in ♏; Loss in Pleasure (Disappointment)","185":"♀ in ♒; Defeat","186":"☿ in ♉; Material Trouble (Worry)"}},{"key":"6","type":"sefirah","hebrew":"תפארת","name":"Tiphareth","translation":"Beauty","letter":"","symbol":"☉","symbolMeaning":"Sphere of Sol","position":"4th Plane - Middle Pillar","conn":null,"mysticNumber":"21","tarot":"The 4 Sixes - Emperor or Princes","tarotTrump":"","tarotNum":"","yetzirah":"Intelligence of the Mediating Influence.","godName":"יהוה אלוה ודעת","scales":{"king":{"desc":"Clear pink rose","hex":"#FFE1FF"},"queen":{"desc":"Yellow (gold)","hex":"#FFD700"},"emperor":{"desc":"Rich salmon","hex":"#FF8C69"},"empress":{"desc":"Gold amber","hex":"#FFC200"}},"fields":{"1":"6","2":"תפארת","3":"Tiphareth","4":"Beauty","6":"יהוה אלוה ודעת","7":"שמש","8":"Shemesh","9":"Sphere of Sol","11":"תגרירון","12":"Thagiriron","13":"Disputers","15":"21","16":"🜁","17":"4th Plane - Middle Pillar","18":"Intelligence of the Mediating Influence.","19":"The 4 Sixes - Emperor or Princes","20":"Clear pink rose","21":"#FFE1FF","22":"Yellow (gold)","23":"#FFD700","24":"Rich salmon","25":"#FF8C69","26":"Gold amber","27":"#FFC200","28":"Asar, Ra [[On, Hrumachis]]","29":"Ra","30":"The Breast (Mighty Terrible One)","31":"Vishu-Hari-Krischna-Rama","32":"The Gods","33":"Vishvarupa-darshana","36":"Ikarus, Apollo, Adonis [[Dionysis, Bacchus]]","37":"Apollo [[Bacchus, Aurora]]","38":"God the Son (Maker of fine Weather)","40":"Phœnix, Lion, Child [[Spider, Pelican]]","41":"Acacia, Bay, Laurel, Vine [[Oak, Gorse, Ash, Aswata]]","42":"Topaz, Yellow Diamond","43":"The Lamen or Rosy Cross","44":"ABRAHADABRA. IAO: INRI","45":"Olibanum","46":"Stramonium, Alcohol, Digitalis, Coffee","48":"The Vision of the Harmony of Things (also the Mysteries of the Crucifixion), [[Beatific Vision]]","49":"Li","51":"Calvary Cross, Truncated Pyramid, Cube","53":"Devotion to Great Work","54":"Ⲱ","55":"ⲱ","56":"O","57":"800","58":"oo (long O)","59":"د","60":"dal","61":"700","62":"Ω","63":"ω","64":"800","65":"Heart Lesions","116":"יהוה","117":"Yahweh","118":"מתתרון","119":"Metatron","120":"חשמלים","121":"Chashmalim","122":"היכל רצון","123":"Hekel Ratzon","124":"Palace of Benevolence","125":"האהי","126":"במרצתג","127":"Elijah","128":"he covered his faces: with with two he covered","129":"זבול","130":"Zebul","131":"Dwelling","132":"Altar, Mikhael offering souls of the just","133":"ההיו","134":"רוח","135":"Ruach","136":"The Intellect","137":"רפאל","138":"Raphael","139":"םלכים","140":"Malakim","141":"Kings","142":"דןיא","143":"The whole body from the throat to the holy member","144":"נשיה","145":"Neshiah","146":"Pasture","147":"טיטהיון","148":"Titahion","149":"Pit of Destruction","150":"חיוא","151":"Chiuah, Belphegor","152":"הדד עוית","153":"Hadad of Avith","154":"פּינן","155":"Pinon","156":"Depth","157":"White-Red","158":"♂","159":"Iron (Mars)","160":"Iron (Mars)","161":"אהיה","162":"Junior Warden","163":"Aib","164":"Lower Manas","165":"Anahata","166":"Heart","167":"Udakkha","168":"Restlessness","169":"A majestic king, a child, a crucified god.","170":"5°=6□","171":"Adeptus Minor","172":"2nd Order","173":"Murrain","174":"☉","175":"Sa'ir","176":"Sabians","177":"Jannat al-Khuld","178":"Garden of Eternity Made of Yellow Coral","179":"עלמיה מיטאל","180":"יייאל נלכאל","181":"ייזאל רהעאל","182":"יילאל נממיה","183":"♃ in ♌; Victory","184":"☉ in ♏; Pleasure","185":"☿ in ♒; Earned Success (Science)","186":"☽ in ♉; Material Success (Success)"}},{"key":"7","type":"sefirah","hebrew":"נצח","name":"Netzach","translation":"Victory","letter":"","symbol":"♀","symbolMeaning":"Sphere of Venus","position":"5th Plane - Right Pillar","conn":null,"mysticNumber":"28","tarot":"The 4 Sevens","tarotTrump":"","tarotNum":"","yetzirah":"Occult or Hidden Intelligence.","godName":"יהוה צבאות","scales":{"king":{"desc":"Amber","hex":"#FFBF00"},"queen":{"desc":"Emerald","hex":"#50C878"},"emperor":{"desc":"Bright yellow green Red-russet","hex":"#9ACD32"},"empress":{"desc":"Olive flecked gold","hex":"#808000"}},"fields":{"1":"7","2":"נצח","3":"Netzach","4":"Victory","6":"יהוה צבאות","7":"נגה","8":"Nogah","9":"Sphere of Venus","11":"ערב זרק","12":"A'arab Zaraq","13":"Dispersing Ravens","15":"28","16":"🜂","17":"5th Plane - Right Pillar","18":"Occult or Hidden Intelligence.","19":"The 4 Sevens","20":"Amber","21":"#FFBF00","22":"Emerald","23":"#50C878","24":"Bright yellow green Red-russet","26":"Olive flecked gold","27":"#808000","28":"Hathoor","29":"Hathoor","30":"The Reins (Lords of Kereba) - The Hips and Legs (Nuit)","31":"[[Bhavani, etc.]]","32":"Analysis into 4 Elements","35":"Freya","36":"Aphrodite, Nike","37":"Venus","38":"Messiah, Lord of Hosts","40":"Lynx [[Raven, all carrion birds]]","41":"Rose [[Laurel]]","42":"Emerald","43":"The Lamp and Girdle","44":"ARARITA","45":"Benzoin, Rose, Red Sandal","46":"Damiana, Cannabis Indica [[Anhalonium]]","47":"Arsenic","48":"The Vision of Beauty Triumphant","51":"A Rose (7x7), Candlestick","53":"Unselfishness","54":"Ⲉ","55":"ⲉ","56":"Ei","57":"5","58":"E","59":"ض","60":"dād","61":"800","62":"[Ε]","63":"[ε]","65":"Skin Troubles","116":"אלהים","117":"Elohim","118":"וסיאל","119":"Usniel","120":"מלכים","121":"Malakim","122":"היכל עצם שמים","123":"Hekel Etzem Shamayim","124":"Palace of the Substance of Heaven","125":"האיה","126":"הקממנע","127":"Mosheh","128":"his feet and","129":"שחקים","130":"Shechaqim","131":"Clouds","132":"Millstones where manna is just ground for future times","133":"היהו","134":"רוח","135":"Ruach","136":"The Intellect","137":"חאניאל","138":"Haniel","139":"אלהים","140":"Elohim","141":"Gods","142":"דןאי","143":"Right leg","144":"ציה","145":"Tziah","146":"Sandy Earth","147":"שערימות","148":"Shaarimoth","149":"Gates of Death","150":"אשםדאי","151":"Ashmedai","152":"שנמלה משרקה","153":"Samlah of Masrekah","154":"קנז","155":"Kenaz","156":"East","157":"Whitish-Red","158":"♃","159":"Tin (Jupiter)","160":"Mercury atop Venus","161":"בח","162":"Senior Deacon","163":"Aib","164":"Kama","165":"Manipura","166":"Solar Plexus","167":"Mano","168":"Pride","169":"A beautiful naked woman.","170":"4°=7□","171":"Philosophus","173":"Flies","175":"Hutamah","176":"Jews","177":"Jannat al-Naim","178":"Garden of Delights Made of White Diamond","179":"ללהאל מהשיה","180":"חהויה מלהסל","181":"מיכאל הההאל","182":"מצראל הרהאל","183":"♂ in ♌; Valor","184":"♀ in ♏; Illusionary Success (Debauch)","185":"☽ in ♒; Unstable Effort (Futility)","186":"♄ in ♉; Success Unfulfilled (Failure)"}},{"key":"8","type":"sefirah","hebrew":"הוד","name":"Hod","translation":"Splendour","letter":"","symbol":"☿","symbolMeaning":"Sphere of Mercury","position":"5th Plane - Left Pillar","conn":null,"mysticNumber":"36","tarot":"The 4 Eights","tarotTrump":"","tarotNum":"","yetzirah":"Absolute or Perfect Intelligence.","godName":"אלהים צבאות","scales":{"king":{"desc":"Violet purple","hex":"#A020F0"},"queen":{"desc":"Orange","hex":"#FFA500"},"emperor":{"desc":"Very dark purple","hex":"#330066"},"empress":{"desc":"Yellow-brown flecked white","hex":"#DAA520"}},"fields":{"1":"8","2":"הוד","3":"Hod","4":"Splendour","6":"אלהים צבאות","7":"כוכב","8":"Kokeb","9":"Sphere of Mercury","11":"סמאל","12":"Samael","13":"Deceivers","15":"36","16":"🜄","17":"5th Plane - Left Pillar","18":"Absolute or Perfect Intelligence.","19":"The 4 Eights","20":"Violet purple","21":"#A020F0","22":"Orange","23":"#FFA500","24":"Very dark purple","25":"#330066","26":"Yellow-brown flecked white","27":"#DAA520","28":"Anubis","29":"Thoth","30":"The Reins (Lords of Kereba) - The Hips and Legs (Nuit)","31":"Hanuman","32":"Dhamma","35":"Odin, Loki","36":"Hermes","37":"Mercury","38":"God the Holy Ghost, God the Healer of Plagues","40":"Hermaphrodite, Jackal [[Twin serpents, Monoceros de Astris]]","41":"Moly, Anhalonium Lewinii","42":"Opal, especially Fire Opal","43":"The Names and Versicles and Apron","45":"Storax","46":"Anhalonium Lewinii [[Cannabis Indica]]","47":"Mercury","48":"The Vision of Splendour [Ezekiel]","53":"Truthfulness","54":"Ϥ","55":"ϥ","56":"Fai","57":"90","58":"f, v","59":"ظ","60":"za","61":"900","65":"Nerve Troubles","116":"מספץ","117":"Metzphutz","118":"הסניאל","119":"Hisniel","120":"בני אלהים","121":"Beni Elohim","122":"היךל גוןה","123":"Hekel Gonah","124":"Palace of Serenity","125":"היאה","126":"יגלפזק","127":"Aaron","128":"with two he was flying","129":"רקיע","130":"Raquia","131":"Firmament","132":"Sol, Luna, planets, stars, and 10 spheres","133":"הוהי","134":"רוח","135":"Ruach","136":"The Intellect","137":"מיכאל","138":"Michael","139":"בני אלהים","140":"Beni Elohim","141":"Sons of God","142":"דיןא","143":"Left leg","144":"ארקא","145":"Arqa","146":"Earth","147":"צלמות","148":"Tzelmoth","149":"Shadow of Death","150":"בליאל","151":"Belial","152":"שאול רהבות","153":"Saul of Rehoboth","154":"תימן","155":"Teman","156":"West","157":"Reddish-White","158":"♀","159":"Copper (Venus)","160":"Mercury atop Venus inverted","161":"אלה","162":"Junior Deacon","163":"Aib","164":"Prana","165":"Svadistthana","166":"Navel","167":"Sakkya-ditti","168":"Belief in a personality or soul","169":"A hermaphrodite","170":"3°=8□","171":"Practicus","172":"1st Order","173":"Lice","175":"Laza","176":"Christians","177":"Jannat al-Firdaus","178":"Garden of Paradise, Made of Red Gold","179":"האאיה נתהיה","180":"ילהיה ווליה","181":"יההאל ומבאל","182":"כהיאל אכאיה","183":"☿ in ♐; Swiftness","184":"♄ in ♓; Abandoned Success (Indolence)","185":"♃ in ♊; Shortened Force (Interference)","186":"☉ in ♍; Prudence"}},{"key":"9","type":"sefirah","hebrew":"יסוד","name":"Yesod","translation":"Foundation","letter":"","symbol":"☽","symbolMeaning":"Sphere of Luna","position":"6th Plane - Middle Pillar","conn":null,"mysticNumber":"45","tarot":"The 4 Nines","tarotTrump":"","tarotNum":"","yetzirah":"Pure or Clear Intelligence.","godName":"שדי אל חי","scales":{"king":{"desc":"Indigo","hex":"#4B0082"},"queen":{"desc":"Violet","hex":"#EE82EE"},"emperor":{"desc":"As Queen scale, but flecked with gold","hex":"#D8A2EE"},"empress":{"desc":"Citrine flecked azure","hex":"#E4D00A"}},"fields":{"1":"9","2":"יסוד","3":"Yesod","4":"Foundation","6":"שדי אל חי","7":"לבנה","8":"Levanah","9":"Sphere of Luna","11":"גמליאל","12":"Gamaliel","13":"Obscene Ones","15":"45","16":"🜁","17":"6th Plane - Middle Pillar","18":"Pure or Clear Intelligence.","19":"The 4 Nines","20":"Indigo","21":"#4B0082","22":"Violet","23":"#EE82EE","24":"As Queen scale, but flecked with gold","26":"Citrine flecked azure","27":"#E4D00A","28":"Shu [[Hermanubis, all exclusively phallic\n Gods]]","29":"Shu","30":"The Phallus and Vulva. The Spine","31":"Ganesha, Vishnu (Kurm Avatar)","32":"Sangha & The Body","36":"Zeus (as Air), Diana of Epheus, Eros","37":"Diana (as Water) [[Terminus, Jupiter]]","38":"God the Holy Ghost (as Incubus)","40":"Elephant [[Tortoise, Toad]]","41":"[Banyan], Mandrake, Damiana [[Ginseng, Yohimba]]","42":"Quartz","43":"The Perfumes and Sandals, The Altar","44":"ALIM","45":"Jasmine, Jinseng, all Odoriferous Roots","46":"Orchid Root","47":"Lead","48":"The Vision of the Machinery of the Universe","53":"Independence","54":"Ⲭ","55":"ⲭ","56":"Janja","58":"J","59":"غ","60":"ghain","61":"1000","62":"Χ","63":"χ","64":"600","65":"Impotence","116":"אל אדני","117":"El Adonai","118":"יהואל","119":"Yehuel","120":"ישים","121":"Ishim","122":"היכל לבנת הספיר","123":"Hekel Lebanah ha-Saphir","124":"Palace of Crystalline Whiteness","125":"יאהה","126":"שקי","127":"Joseph","128":"And one cried to the other and said:","129":"תבל וילון שמים","130":"Tebel Vilon Shamayim","131":"Veil of the Vault of Heaven","132":"Has no use. Follow 390 heavens, 18,000 worlds, Earth, Eden, and Hell","133":"והיה; ויהה","134":"רוח","135":"Ruach","136":"The Intellect","137":"גבריאל","138":"Gabriel","139":"ךרבים","140":"Kerubim","141":"Angels of the Elements","142":"דיאן; דאןי","143":"Sign of the holy covenant","144":"תבל","145":"Tebhel","146":"Damp Earth","147":"גיהנם","148":"Gehinnom","149":"Hell","150":"לילית","151":"Lilith","152":"בעל הנן","153":"Baal-Hannan","154":"מבצר ומגדיאל","155":"Mibzar and Magdiel","156":"South","157":"White-red-whitish-red-reddish-white","158":"☿","159":"Mercury (Mercury)","160":"Mercury","161":"מה","162":"Inner Guard","163":"Hati","164":"Linga Sharira","165":"Muladhara","166":"(Lingam/Anus)","167":"Kama","168":"Bodily desire","169":"A beautiful naked man, very strong.","170":"2°=0□","171":"Theoricus","172":"1st Order","173":"Frogs","175":"Jehannam","176":"Moslems","177":"Jannat al-'and","178":"Garden of Eden, Everlasting Abode, Made of Red Pearls or Pure Musk","179":"שאהיה ירתאל","180":"עריאל סאליה","181":"מהיאל ענואל","182":"אלדיה הזיאל","183":"☽ in ♐; Great Strength (Strength)","184":"♃ in ♓; Material Happiness (Happiness)","185":"♂ in ♊; Despair and Cruelty (Cruelty)","186":"♀ in ♍; Material Gain (Gain)"}},{"key":"10","type":"sefirah","hebrew":"מלכות","name":"Malkuth","translation":"Kingdom","letter":"","symbol":"🜨","symbolMeaning":"Sphere of the Elements","position":"7th Plane - Middle Pillar","conn":null,"mysticNumber":"55","tarot":"The 4 Tens - Empresses or Princesses","tarotTrump":"","tarotNum":"","yetzirah":"Resplendent Intelligence.","godName":"אדני מלך","scales":{"king":{"desc":"Yellow","hex":"#FFFF00"},"queen":{"desc":"Citrine","hex":"#E4D00A"},"emperor":{"desc":"Blue emerald green Grey","hex":"#669999"},"empress":{"desc":"Black rayed yellow","hex":"#F8D568"}},"fields":{"1":"10","2":"מלכות","3":"Malkuth","4":"Kingdom","6":"אדני מלך","7":"הלם יסודות","8":"H'Olam Yesodoth","9":"Sphere of the Elements","11":"לילית","12":"Lilith","13":"The Evil Woman or (simply) The Woman","15":"55","16":"🜃","17":"7th Plane - Middle Pillar","18":"Resplendent Intelligence.","19":"The 4 Tens - Empresses or Princesses","20":"Yellow","21":"#FFFF00","22":"Citrine","23":"#E4D00A","24":"Blue emerald green Grey","25":"#669999","26":"Black rayed yellow","27":"#F8D568","28":"Seb. Lower (i.e. unwedded) Isis and Neph-\n thys. [[Sphinx as synthesis of Elements]]","29":"Osiris","30":"The Buttocks and Anus (Eye of Hoor)","31":"Lakshmi [Kundalini]","32":"Sangha & The Body","33":"Vision of the “Higher Self,” the various Dhyanas or Jhanas","36":"Persephone, Adonis, Psyche","37":"Ceres","38":"Ecclesia Xsti, the Virgin Mary","40":"Sphinx","41":"Willow, Lily, Ivy [[Pomegranate, all cereals]]","42":"Rock Crystal","43":"The Magical Circle and Triangle","44":"VITRIOL","45":"Dittany of Crete","46":"Corn","47":"Mag. Sulph.","48":"The Vision of the Holy Guardian Angel or of Adonai","49":"Khan","51":"Altar (Double Cube), Calvary Cross","53":"Scepticism","54":"Ⲥ","55":"ⲥ","56":"Semma","57":"200","58":"S","59":"غ","60":"ghain","62":"Ϡ","63":"ϡ","64":"900","65":"Sterility","116":"אל אדני","117":"El Adonai","118":"מיכאל","119":"Michael","120":"אראלים","121":"Aralim","122":"היכל לבנת הספיר","123":"Hekel Lebanah ha-Saphir","124":"Palace of Crystalline Whiteness","125":"יההא","126":"עית","127":"David, Elisha","128":"Holy, holy, holy, Lord of Hosts, the whole earth is full of his glory","129":"תבל וילון שמים","130":"Tebel Vilon Shamayim","131":"Veil of the Vault of Heaven","132":"Has no use. Follow 390 heavens, 18,000 worlds, Earth, Eden, and Hell","133":"ויהה; וההי","134":"נפש","135":"Nephesh","136":"The Animal Soul, which perceives and feeds","137":"סנדלפון","138":"Sandalphon","139":"אשים","140":"Ashim","141":"Flames","142":"דאןי דאין","143":"Crown which is in Yesod","144":"חלד","145":"Cheled","146":"Mud","147":"גיהנם","148":"Gehinnom","149":"Hell","150":"געםה","152":"הדר פּעו","153":"Hadar of Pau","154":"עירם","155":"Eram","156":"North","157":"The Light Reflecting All Colors","158":"🜒","159":"Mercurius Philosophorum","160":"Medicina Metallorum","161":"נה","162":"Tyler and Candidate","163":"Kheibt,Khat, Tet, Sahu","164":"Sthula Sharira","167":"Avigga","168":"Ignorance","169":"A young woman, crowned and veiled.","170":"1°=10□ / 0°=0□","171":"Zelator/Neophyte","172":"1st Order","173":"Water turned to Blood","175":"Jehannam","176":"Moslems","177":"Jannat al-Karar","178":"Garden of Eden, Everlasting Abode, Made of Red Pearls or Pure Musk","179":"אומאל רייאל","180":"מיהאל עשליה","181":"מנקאל דמביה","182":"ההעיה לאויה","183":"♄ in ♐; Oppression.","184":"♂ in ♓; Perfected Success (Satiety)","185":"☉ in ♊; Ruin","186":"☿ in ♍; Wealth"}},{"key":"11","type":"path","hebrew":"אלף","name":"Aleph","translation":"Ox","letter":"א","symbol":"🜁","symbolMeaning":"Air","position":"1 to 2","conn":[1,2],"mysticNumber":"66","tarot":"The Fool - Swords - Emperors of Princes","tarotTrump":"The Spirit of Αιθηρ","tarotNum":"0","yetzirah":"Scintillating Intelligence.","godName":"יהוה","scales":{"king":{"desc":"Bright pale yellow","hex":"#FFFF9D"},"queen":{"desc":"Sky blue","hex":"#87CEEB"},"emperor":{"desc":"Cold pale blue","hex":"#AECBF0"},"empress":{"desc":"Emerald flecked gold","hex":"#50C878"}},"fields":{"1":"11","2":"אלף","3":"Aleph","4":"Ox","6":"יהוה","7":"רוח","8":"Ruach","9":"🜁","10":"Air","15":"66","16":"Hot & Moist 🜁","17":"1 to 2","18":"Scintillating Intelligence.","19":"The Fool - Swords - Emperors of Princes","20":"Bright pale yellow","21":"#FFFF9D","22":"Sky blue","23":"#87CEEB","24":"Cold pale blue","25":"#AECBF0","26":"Emerald flecked gold","27":"#50C878","28":"Nu [[Hoor-pa-kraat as ATU 0]]","29":"Mout","30":"The Breast (Mighty Terrible One)","31":"The Maruts [Vayu]","32":"Wind","33":"Vaya-Bhawana","35":"Valkyries","36":"Zeus","37":"Jupiter [[Juno, Æolus]]","38":"Matthew","40":"Eagle, Man (Cherub of D) [[Ox]]","41":"Aspen","42":"Topaz","43":"The Dagger or Fan","45":"Galbanum","46":"Peppermint","48":"Divination","49":"Sun","52":"Those of 🜁 Triplicity","53":"Noscere","54":"Ⲁ","55":"ⲁ","56":"Alpha","57":"1","58":"A","59":"ا","60":"alif","61":"1","62":"Α","63":"α","64":"1","65":"Fluxes","66":"ו","67":"Air, Smell","68":"הדקל","69":"Hiddekel","70":"מזרח","71":"Mezrach","72":"East","73":"Tahoeloj","74":"רפאל","75":"Raphael","76":"אריאל","77":"Arial","78":"חסן","79":"Chassan","80":"Paralda","81":"יץירה","82":"Yetzirah","83":"Formative World","84":"םה","85":"Mah","86":"45","87":"יוד הא ואו הא","88":"רוח","89":"Ruach","90":"Oriens","91":"☿","92":"Left Upper Point","93":"The Prince of the Chariot of Fire. Rules 20° ♋ to 20° Virgo, including most of ♌ Minor.","94":"The Prince of the Chariot of the Waters. 20° ♎ to 20° ♏","95":"The Prince of the Chariot of Air. 20° ♑ to 20° ♒","96":"The Prince of the Chariot of Earth. 20° ♈ to 20° ♉","97":"Vayu","98":"Blue Circle","99":"sankhāra","100":"Mental-formation; tendency","101":"Breath","102":"Sorrow is caused by attachment","103":"Speaking","104":"Thought","254":"א","255":"1, 1000","256":"Air","259":"0","260":"The Spirit of Αιθηρ","261":"A bearded ancient seen in profile","262":"Respiratory Organs","263":"Sylphs"}},{"key":"12","type":"path","hebrew":"בית","name":"Beth","translation":"House","letter":"ב","symbol":"☿","symbolMeaning":"Mercury","position":"1 to 3","conn":[1,3],"mysticNumber":"78","tarot":"The Juggler","tarotTrump":"The Magus of Power","tarotNum":"1","yetzirah":"Intelligence of Transparency","godName":"אזבוגה (8)","scales":{"king":{"desc":"Yellow","hex":"#FFFF00"},"queen":{"desc":"Purple","hex":"#800080"},"emperor":{"desc":"Early spring green","hex":"#00FF7F"},"empress":{"desc":"Indigo rayed violet","hex":"#8A2BE2"}},"fields":{"1":"12","2":"בית","3":"Beth","4":"House","6":"אזבוגה (8)","7":"כוכב","8":"Kokeb","9":"☿","10":"Mercury","15":"78","17":"1 to 3","18":"Intelligence of Transparency","19":"The Juggler","20":"Yellow","21":"#FFFF00","22":"Purple","23":"#800080","24":"Early spring green","25":"#00FF7F","26":"Indigo rayed violet","27":"#8A2BE2","28":"Thoth and Cynocephalus","29":"Thoth","30":"The Lips (Anpu)","31":"Hanuman, Vishnu (Parasa-Rama)","32":"Yellow","36":"Hermes","37":"Mercury","38":"Sardis","40":"Swallow, Ibis, Ape [[Twin Serpents, fish, hybrids]]","41":"Vervain, Herb Mercury, Major-lane, Palm [[Lime or Linden]]","42":"Opal, Agate","43":"The Wand or Caduceus","45":"Mastic, White Sandal [[Nutmeg]], Mace, Storax, all Fugitive Odors","46":"All cerebral excitants","47":"Mercury","48":"Miracles of Healing, Gift of Tongues, Knowledge of Sciences","49":"Sun","51":"Calvary Cross","52":"Octagram","53":"Falsehood, Dishonesty (Envy)","54":"Ⲃ","55":"ⲃ","56":"Beta","57":"2","58":"B","59":"ب","60":"bä","61":"2","62":"Β","63":"β","64":"2","65":"Ataxia","105":"Mercury","106":"8","107":"תיריאל","108":"Tiriel","109":"תפתרתרת","110":"Taphthartharath","111":"Ophiel","112":"Mercury","113":"Samma Vaca","114":"Right Speech","115":"Left Lower Point","254":"ב","255":"2","256":"Mercury","257":"רפאל","258":"Raphael","259":"1","260":"The Magus of Power","261":"A fair youth with winged helment and heels, 13 equipped as a Magician, displays his art","262":"Cerebral and Nervous System","263":"\"Voices\", Witches and Wizards"}},{"key":"13","type":"path","hebrew":"גמל","name":"Gimel","translation":"Camel","letter":"ג","symbol":"☽","symbolMeaning":"Luna","position":"1 to 6","conn":[1,6],"mysticNumber":"91","tarot":"The High Priestess","tarotTrump":"The Priestess of the Silver Star","tarotNum":"2","yetzirah":"Uniting Intelligence","godName":"רה (9) אלים (81)","scales":{"king":{"desc":"Blue","hex":"#0000FF"},"queen":{"desc":"Silver","hex":"#C0C0C0"},"emperor":{"desc":"Brilliant flame","hex":"#E25822"},"empress":{"desc":"Silver rayed sky-blue","hex":"#A6CAF0"}},"fields":{"1":"13","2":"גמל","3":"Gimel","4":"Camel","6":"רה (9) אלים (81)","7":"לבנה","8":"Levanah","9":"☽","10":"Luna","15":"91","17":"1 to 6","18":"Uniting Intelligence","19":"The High Priestess","20":"Blue","21":"#0000FF","22":"Silver","23":"#C0C0C0","24":"Brilliant flame","25":"#E25822","26":"Silver rayed sky-blue","27":"#A6CAF0","28":"Chomse","29":"Chomse","30":"The Left Eye (Hathor)","31":"Chandra (as Water)","32":"Loathsomeness of Good","33":"Vision of Chandra","36":"Artemis, Hekate","37":"Diana (as Water) [[Terminus, Jupiter]]","38":"Laodicea","40":"Dog [[Stork, Camel]]","41":"Almond, Mugwort, Hazel (as =), Moonwort, Ranunculus [[Alder, Pomegranate]]","42":"Moonstone, Pearl, Crystal","43":"Bow and Arrow","44":"ALIM","45":"Menstrual Blood, Camphor, Aloes, all Sweet Virginal Odours","46":"Jupiter, Pennyroyal, & all emmenogogues","48":"The White Tincture, Clairvoyance, Divination by Dreams","49":"Kan and Khwan","51":"Greek Cross (Plane), Table of Shew-bread","52":"Enneagram","53":"Contentment (Idlness)","54":"Ⲅ","55":"ⲅ","56":"Gamma","57":"3","58":"G","59":"ج","60":"jim","61":"3","62":"Γ","63":"γ","64":"3","65":"Menstrual Disorders","105":"Luna","106":"9","107":"מלכא בתרשישים ועד ברוה שהקים","108":"Malkah Be Tarshishim v'A'ad b'Ruach Shehaqim","109":"חשמודאי","110":"Chasmodai","111":"Phul","112":"Silver","113":"Samma Sankappo","114":"Right Aspiration","115":"Bottom Point","254":"ג","255":"3","256":"Luna","257":"גבריאל","258":"Gabriel","259":"2","260":"The Priestess of the Silver Star","261":"A crowned priestess sits before the veil of Isis between the Pillars of Seth","262":"Lymphatic System","263":"Lemures, Ghosts"}},{"key":"14","type":"path","hebrew":"דלת","name":"Daleth","translation":"Door","letter":"ד","symbol":"♀","symbolMeaning":"Venus","position":"2 to 3","conn":[2,3],"mysticNumber":"105","tarot":"The Empress","tarotTrump":"The Daughter of the Mighty Ones","tarotNum":"3","yetzirah":"Illuminating Intelligence.","godName":"אהא (7)","scales":{"king":{"desc":"Emerald green","hex":"#00C957"},"queen":{"desc":"Sky blue","hex":"#87CEEB"},"emperor":{"desc":"Deep warm olive","hex":"#58423F"},"empress":{"desc":"Bright rose of cerise rayed pale yellow","hex":"#FF69B4"}},"fields":{"1":"14","2":"דלת","3":"Daleth","4":"Door","6":"אהא (7)","7":"נגה","8":"Nogah","9":"♀","10":"Venus","15":"105","17":"2 to 3","18":"Illuminating Intelligence.","19":"The Empress","20":"Emerald green","21":"#00C957","22":"Sky blue","23":"#87CEEB","24":"Deep warm olive","25":"#58423F","26":"Bright rose of cerise rayed pale yellow","27":"#FF69B4","28":"Hathor","29":"Hathoor","30":"The Left Nostril (Khenti-Khas)","31":"Lalita (sexual aspect of Sakti)","32":"Dark Blue","33":"Success in Bhaktioga","35":"Freya","36":"Aphrodite","37":"Venus","38":"Thyatira","40":"Sparrow, Dove [[Swan, Sow, birds generally]]","41":"Myrtle, Rose, Clover [[Fig, Peach, Apple]]","42":"Emerald, Turquoise","43":"The Girdle","44":"ΑΓΑΠΗ","45":"Sandalwood, Myrtle, all Soft Voluptuous Odours","46":"All aphrodisiacs","48":"Love-philtres","49":"Tui","52":"Heptagram","53":"Unchastity (Lust)","54":"Ⲇ","55":"ⲇ","56":"Dalda","57":"4","58":"D","59":"د","60":"dāl","61":"4","62":"Δ","63":"δ","64":"4","65":"Syphilis, Gonorrhea","105":"Venus","106":"7","107":"הגיאל","108":"Hagiel","109":"קדמאל","110":"Qedemel","111":"Hagith","112":"Copper","113":"Samma Kammanto","114":"Right Conduct","115":"Right Lower Point","254":"ד","255":"4","256":"Venus","257":"אנאל","258":"Anael","259":"3","260":"The Daughter of the Mighty Ones","261":"Crowned with stars, a winged goddess stands upon the moon","262":"Genital System","263":"Succubi"}},{"key":"15","type":"path","hebrew":"הה","name":"Heh","translation":"Window","letter":"ה","symbol":"♈","symbolMeaning":"Aries","position":"2 to 6","conn":[2,6],"mysticNumber":"120","tarot":"The Emperor","tarotTrump":"The Son of the Morning, Chief among the Mighty","tarotNum":"4","yetzirah":"Constituting Intelligence.","godName":"","scales":{"king":{"desc":"Scarlet","hex":"#FF2400"},"queen":{"desc":"Red","hex":"#FF0000"},"emperor":{"desc":"New yellow leather","hex":"#D4A843"},"empress":{"desc":"Glowing red","hex":"#FF4500"}},"fields":{"1":"15","2":"הה","3":"Heh","4":"Window","7":"תלה","8":"Teleh","9":"♈","10":"Aries","11":"בעירירון","12":"Ba'airiron","13":"The flock","15":"120","16":"☉ - 🜂 - ♃","17":"2 to 6","18":"Constituting Intelligence.","19":"The Emperor","20":"Scarlet","21":"#FF2400","22":"Red","23":"#FF0000","24":"New yellow leather","26":"Glowing red","27":"#FF4500","28":"Men Thu","29":"Isis","31":"Shiva, Vishnu, Akasa, Lingam","32":"Bloody Corpse","36":"Athena","37":"Mars, Minerva","38":"The Disciples (but too indefinite)","40":"Ram, Owl","41":"Tiger Lily, Geranium [[Olive]]","42":"Ruby","43":"The Horns, Energy, the Burin","45":"Dragon's Blood","46":"All cerebral excitants","48":"Power of Consecrating Things","52":"Peur*","54":"Ϩ","55":"ϩ","56":"Hori","58":"H","59":"ه","60":"hā","61":"5","62":"Ε","63":"ε","64":"5","65":"Apoplex","187":"♈","188":"Aries","189":"♂","190":"Sol","191":"♇","192":"Pluto","193":"יהוה","194":"גד","195":"Gad","196":"איאל","197":"Ayel","198":"שרהיאל","199":"Sharhiel","200":"סטרעתן","201":"Sateraton","202":"ספעטאוי","203":"Sapatavi","204":"זזר","205":"Zazer","206":"בההמי","207":"Behahemi","208":"סטנדר","209":"Satonder","210":"A tall, dark, restless man, with keen flame coloured eyes, bearing a sword.","211":"A green-clad woman, with one left bare from the ankle to the knee.","212":"A restless man in scarlet robes, with golden bracelets on his hands and arms","213":"Myrtle","214":"Stammonia","215":"Black Pepper","216":"באל","217":"Bael","218":"1","219":"Sol","220":"Cat, toad, man, or all at once.","221":"אגאר","222":"Agares","223":"2","224":"Venus","225":"Old man, riding a crocodile and carrying a goshawk.","226":"ושאגו","227":"Vassago","228":"3","229":"Jupiter","230":"Like Agares","231":"פאנץ","232":"Phenex","233":"37","234":"Luna","235":"Child-voiced Phoenix.","236":"האלף","237":"Halphas","238":"38","239":"Mars","240":"Stock-dove with sore throat.","241":"מאלף","242":"Malphas","243":"39","244":"Mercury","245":"Crow with sore throat.","246":"Aroueris","247":"Assicean","248":"Anubis","249":"Lencher","250":"Horus","251":"Asentacer","252":"Papus, Sinbuck, Rasphuia, Zahun, Heiglot, Mizkun, Haven","253":"Sharatan (Ram s head), Butayn (Ram s belly), and 0°-10° Suraya (the Pleiades)","254":"ה","255":"5","256":"Aries","257":"מלכידאל","258":"Melchiadel","259":"4","260":"The Son of the Morning, Chief among the Mighty","261":"A flame-clad god bearing equivalent symbols","262":"Head and Face","263":"Mania, Erinyes [Euminides]"}},{"key":"16","type":"path","hebrew":"וו","name":"Vav","translation":"Nail","letter":"ו","symbol":"♉","symbolMeaning":"Taurus","position":"2 to 4","conn":[2,4],"mysticNumber":"136","tarot":"The Hierophant","tarotTrump":"The Magus of the Eternal","tarotNum":"5","yetzirah":"Triumphal or Eternal One.","godName":"","scales":{"king":{"desc":"Red orange","hex":"#FF4500"},"queen":{"desc":"Deep indigo","hex":"#4B0082"},"emperor":{"desc":"Rich bright russet","hex":"#D93C30"},"empress":{"desc":"Rich brown","hex":"#964B00"}},"fields":{"1":"16","2":"וו","3":"Vav","4":"Nail","7":"שור","8":"Shar","9":"♉","10":"Taurus","11":"אדימירון","12":"Adimiron","13":"Bloody","15":"136","16":"♀ - 🜃 - ☽","17":"2 to 4","18":"Triumphal or Eternal One.","19":"The Hierophant","20":"Red orange","21":"#FF4500","22":"Deep indigo","23":"#4B0082","24":"Rich bright russet","25":"#D93C30","26":"Rich brown","27":"#964B00","28":"Asar,Ameshet,Apis","29":"Osiris","30":"The Shoulders (Ba-Neb-Tattu)","31":"Shiva (Sacred Bull)","32":"Beaten and Scattered Corpse","33":"Success in Hathayoga, Asana\n and Prana-yama","36":"Here","37":"Venus [[Hymen]]","40":"Bull (Cherub of E) [[all beasts of Burden]]","41":"Mallow [[all giant trees]]","42":"Topaz","43":"The Labour of Preparation [[The Throne and Altar]]","45":"Storax","46":"Sugar","48":"The Secret of Physical Strength","52":"Amission*","54":"Ⲩ","55":"ⲩ","56":"He","57":"400","58":"U","59":"و","60":"wāw","61":"6","62":"Ϝ","63":"ϝ","64":"6","65":"Indigestion","187":"♉","188":"Taurus","189":"♀","190":"Luna","191":"♅","192":"Uranus","193":"יההו","194":"אפראים","195":"Ephraim","196":"טואל","197":"Toel","198":"ארזיאל","199":"Araziel","200":"ראיאל","201":"Rayel","202":"טוטת","203":"Totath","204":"כדמדי","205":"Kadamidi","206":"מנחרני","207":"Minacharai","208":"יכסגנוץ","209":"Yakasaganotz","210":"A woman with long and beautiful hair, clad in flame-coloured robes","211":"A man of like figure (to the ascendant), with cloven hoofs like an ox.","212":"A swarthy man with white lashes, his body elephantine with long legs; with him, a horse, a stag, and a calf","213":"Costum","214":"Codamorns","215":"Cassia","216":"גמיגין","217":"Gamigina","218":"4","219":"Luna","220":"Little horse or ass.","221":"מארב","222":"Marbas","223":"5","224":"Mercury","225":"Great Lion.","226":"ואלפר","227":"Valefor","228":"6","229":"Venus","230":"Lion with ass's head, bellowing","231":"ראום","232":"Raum","233":"40","234":"Mars","235":"Crow.","236":"פוכלור","237":"Focalor","238":"41","239":"Venus","240":"Man with gryphons wings.","241":"ופאר","242":"Vepar","243":"42","244":"Venus","245":"Mermaid.","246":"Serapis","247":"Asicath","248":"Helitomenos","249":"Virvaso","250":"Apophis","251":"Aharph","252":"Sisera, Torvatus, Nitibus, Hizarbin, Sachluph, Baglis, Laberzerin","253":"10°-30° Suraya. Dabaran (Alldeboran), and 0°-20° Hakah (three stars in head of Orion)","254":"ו","255":"6","256":"Taurus","257":"אסמודאל","258":"Asmodel","259":"5","260":"The Magus of the Eternal","261":"Between the Pillars sits an ancient","262":"Shoulders and Arms","263":"Gorgons, Minotaurs"}},{"key":"17","type":"path","hebrew":"זין","name":"Zayin","translation":"Sword","letter":"ז","symbol":"♊","symbolMeaning":"Gemini","position":"3 to 6","conn":[3,6],"mysticNumber":"153","tarot":"The Lovers","tarotTrump":"The Children of the Voice: The Oracle of the Mighty Gods","tarotNum":"6","yetzirah":"Disposing One.","godName":"","scales":{"king":{"desc":"Orange","hex":"#FFA500"},"queen":{"desc":"Pale Mauve","hex":"#FBAED2"},"emperor":{"desc":"Grey Green grey","hex":"#8F9779"},"empress":{"desc":"Reddish grey inclined to mauve","hex":"#9B6E8A"}},"fields":{"1":"17","2":"זין","3":"Zayin","4":"Sword","7":"תאונים","8":"Teonim","9":"♊","10":"Gemini","11":"צללימירון","12":"Tzalalimiron","13":"Clangers","15":"153","16":"♄ - 🜁 - ☿","17":"3 to 6","18":"Disposing One.","19":"The Lovers","20":"Orange","21":"#FFA500","22":"Pale Mauve","23":"#FBAED2","24":"Grey Green grey","26":"Reddish grey inclined to mauve","27":"#9B6E8A","28":"Twin Deities, Rekht, Merti [[Heru-Ra-Ha]]","29":"The twin Merti","31":"Various twin and hybrid Deities","32":"White","36":"Castor and Pollux, Apollo the Diviner, Eros","37":"Castor and Pollux, [Janus] [[Hymen]]","40":"Magpie, hybrids [[Parrot, Zebra, Penguin]]","41":"Hybrids, Orchids","42":"Alexandrite, Tourmaline, Iceland Spar","43":"The Tripod","45":"Wormwood","46":"Ergot and ecbolics","48":"Power of being in two or more places at one time, and of Prophecy","51":"Swastika","52":"Albus*","54":"Ⲍ","55":"ⲍ","56":"Zeta","57":"7","58":"Z","59":"ز","60":"zā","61":"7","62":"Ζ","63":"ζ","64":"7","65":"Phthysis, Pneumonia","187":"♊","188":"Gemini","189":"☿","190":"Caput Draconis","191":"♆","192":"Neptune","193":"יוהה","194":"מנשה","195":"Manasseh","196":"גיאל","197":"Giel","198":"סראיאל","199":"Sarayel","200":"סערש","201":"Sarash","202":"עגנרמען","203":"Ogameron","204":"סגרש","205":"Sagarash","206":"שהדני","207":"Shehadani","208":"ביתון","209":"Bethon","210":"A beautiful woman with her two horses","211":"An eagle-headed man, with a bow and arrow. Wears crowned steel helmet.","212":"A man in mail, armoured with bow, arrows, and quiver","213":"Mastick","214":"Cinnamon","215":"Cypress","216":"אמון","217":"Amon","218":"7","219":"Luna","220":"(1) Wolf with serpent s tail. (2) Man with dogs teeth and ravens head.","221":"ברבטוש","222":"Barbatos","223":"8","224":"Venus","225":"Accompanied by 4 noble kings and great troops.","226":"פאימון","227":"Paimon","228":"9","229":"Sol","230":"Crowned king on dromedary, accompanied by many musicians.","231":"שבנוך","232":"Sabnock","233":"43","234":"Luna","235":"Solider with Lion's head rides a pale horse.","236":"שץ","237":"Shax","238":"44","239":"Luna","240":"Stock-dove with sore throat.","241":"וינא","242":"Vine","243":"45","244":"Venus/Sol","245":"Lion on black horse carrying viper.","246":"Taautus","247":"Thesogar","248":"Cyclops","249":"Verasua","250":"Titan","251":"Tepistosoa","252":"Hahabi, Phlogabitus, Eirneus, Mascarun, Zarobi, Butatar, Cahor","253":"20°-30° Hak ah, Han ah (stars in Orion s shoulder), and Zira a (two stars above Gemini)","254":"ז","255":"7","256":"Gemini","257":"אםבריאל","258":"Ambriel","259":"6","260":"The Children of the Voice: The Oracle of the Mighty Gods","261":"A prophet, young, and in the Sign of Osiris Risen","262":"Lungs","263":"Ominous Appearances, Banshees"}},{"key":"18","type":"path","hebrew":"חית","name":"Cheth","translation":"Fence","letter":"ח","symbol":"♋","symbolMeaning":"Cancer","position":"3 to 5","conn":[3,5],"mysticNumber":"171","tarot":"The Chariot","tarotTrump":"The Child of the Powers of the Waters: The Lord of the Triumph of Light","tarotNum":"7","yetzirah":"Intelligence of the House of Influence.","godName":"","scales":{"king":{"desc":"Amber","hex":"#FFBF00"},"queen":{"desc":"Maroon","hex":"#800000"},"emperor":{"desc":"Rich purple","hex":"#A040A0"},"empress":{"desc":"Dark greenish brown","hex":"#3C241B"}},"fields":{"1":"18","2":"חית","3":"Cheth","4":"Fence","7":"סרטן","8":"Sarton","9":"♋","10":"Cancer","11":"שיחרירון","12":"Shichiriron","13":"Black","15":"171","16":"♂ - 🜁","17":"3 to 5","18":"Intelligence of the House of Influence.","19":"The Chariot","20":"Amber","21":"#FFBF00","22":"Maroon","23":"#800000","24":"Rich purple","25":"#A040A0","26":"Dark greenish brown","27":"#3C241B","28":"Khephra","29":"Hormakhu","31":"[[Krishna]]","32":"Worm-eaten Corpse","36":"Apollo The Charioteer","37":"Mercury [[Lares and Penates]]","40":"Crab, Turtle, Sphinx [[Whale, all beasts of Transport]]","41":"Lotus","42":"Amber","43":"The Furnace [[The Cup or Holy Graal]]","44":"ABRAHADABRA","45":"Onycha","46":"Watercress","48":"Power of Casting Enchantments","52":"Populus and Via*","54":"Ϧ","55":"ϧ","56":"Khei","57":"600","58":"Ch","59":"ح","60":"hā","61":"8","62":"Η","63":"η","64":"8","65":"Rheumatism","187":"♋","188":"Cancer","189":"☽","190":"Jupiter","191":"♇","192":"Pluto","193":"הוהי","194":"יששכר","195":"Issachar","196":"כעאל","197":"Kael","198":"פכיאל","199":"Pakiel","200":"רעדר","201":"Raadar","202":"עכאל","203":"Akel","204":"מתראוש","205":"Mathravash","206":"רהדץ","207":"Rahadetz","208":"אלינכיר","209":"Alinkir","210":"A man with distorted face and hards, a horses body, white feet, and a girdle of leaves","211":"A beautiful woman wreathed with myrtle. She holds a lyre and sings of love and gladness.","212":"A swift-footed person, with a viper in his hand, leading dogs","213":"Camphor","214":"Succum","215":"Anise","216":"בואר","217":"Buer","218":"10","219":"Mercury","220":"Probably a centaur or archer.","221":"גוסיון","222":"Gusion","223":"11","224":"Venus","225":"\"Like a Xenopilus\"","226":"שיטרי","227":"Sitri","228":"12","229":"Jupiter","230":"Leopard's head and gryphon's wings.","231":"ביפרו","232":"Bifrons","233":"46","234":"Mars","235":"Monster.","236":"אואל","237":"Uvall","238":"47","239":"Venus","240":"Dromedary.","241":"העגגת","242":"Haagenti","243":"48","244":"Mercury","245":"Bull with gryphon's wings","246":"Apoltun","247":"Sothis","248":"Hecate","249":"Syth","250":"Mercophta","251":"Thuismis","252":"Phalgus, Thagrinus, Eistibus, Pharzuph, Sislau, Schiekron, Aclahayr","253":"Nasrah (Lion s nose), Tarf (Lion s eye) and 0°-10° Jabhah (Lion s forehead)","254":"ח","255":"8","256":"Cancer","257":"מוריאל","258":"Muriel","259":"7","260":"The Child of the Powers of the Waters: The Lord of the Triumph of Light","261":"A young and holy king under the starry canopy","262":"Stomach","263":"Vampires"}},{"key":"19","type":"path","hebrew":"טית","name":"Teth","translation":"Serpent","letter":"ט","symbol":"♌","symbolMeaning":"Leo","position":"4 to 5","conn":[4,5],"mysticNumber":"190","tarot":"Strength","tarotTrump":"The Daughter of the Flaming Sword","tarotNum":"11","yetzirah":"Intelligence of all the Activities of the Spiritual Being","godName":"","scales":{"king":{"desc":"Yellow, greenish","hex":"#ADFF2F"},"queen":{"desc":"Deep purple","hex":"#9932CC"},"emperor":{"desc":"Deep blue-green","hex":"#006994"},"empress":{"desc":"Reddish amber","hex":"#FF4500"}},"fields":{"1":"19","2":"טית","3":"Teth","4":"Serpent","7":"אריה","8":"Ari","9":"♌","10":"Leo","11":"שלהבירון","12":"Shalehbiron","13":"Flaming","15":"190","16":"☉ - 🜂 - ♃","17":"4 to 5","18":"Intelligence of all the Activities of the Spiritual Being","19":"Strength","20":"Yellow, greenish","21":"#ADFF2F","22":"Deep purple","23":"#9932CC","24":"Deep blue-green","25":"#006994","26":"Reddish amber","27":"#FF4500","28":"Ra-Hoor-Khuit,Pasht,Sekhet,Mau","29":"Horus","30":"The Breast (Mighty Terrible One)","31":"Vishnu (Nara-Singh Avatar)","32":"Gnawed by Wild Beasts Corpse","36":"Demeter","37":"Venus (Repressing Fire of Vulcan)","40":"Lion (Cherub of B) [[Cat, Tiger, Serpent, Woman]]","41":"Sunflower","42":"Cat's Eye","43":"The Discipline (Preliminary) [[Phoenix Wand]]","44":"ΤΟ ΜΕΓΑ ΘΗΡΙΟΝ","45":"Olibanum","46":"All carminatives and tonics","48":"Power of Training Wild Beasts","52":"Fortuna Major and Fortuna Minor*","54":"Ⲑ","55":"ⲑ","56":"Theta","57":"9","58":"Th","59":"ط","60":"tā","61":"9","62":"Θ","63":"θ","64":"9","65":"Syncope, etc. Heart","187":"♌","188":"Leo","189":"☉","190":"Uranus","191":"♅","192":"Uranus","193":"הויה","194":"יהודה","195":"Judah","196":"עואל","197":"Oel","198":"שרטיאל","199":"Sharatiel","200":"סנהם","201":"Sanahem","202":"זלברהית","203":"Zalberhith","204":"לוסנהר","205":"Losanahar","206":"זחעי","207":"Zachi","208":"סהיבר","209":"Sahiber","210":"A man in sordid raiment, with him a nobleman on horseback, accompanied by bears and dogs","211":"A man crowned with a white myrtle wreath, holding a bow","212":"A swarthy hairy man, with a drawn sword and shield","213":"Olibanum","214":"Lyn Balsami","215":"Muces Muscator","216":"בלאת","217":"Beleth","218":"13","219":"Sol","220":"Rider on pale horse, with many musicians. [Flaming and poisonous breath]","221":"לראיך","222":"Lerakhka","223":"14","224":"Luna","225":"An archer in green.","226":"אליגוש","227":"Eligos","228":"15","229":"Venus","230":"A knight with lance and banner, with a serpent.","231":"שרושל","232":"Crocell","233":"49","234":"Venus","235":"Angel.","236":"פוך","237":"Furcas","238":"50","239":"Saturn","240":"Cruel ancient, with long white hair and beard, rides a pale horse, with sharp weapons.","241":"בעלם","242":"Balam","243":"51","244":"Sol","245":"3heads (bull, man, ram), snakes tail, flaming eyes. Rides bear, carries goshawk.","246":"Typhon","247":"Aphruimis","248":"Perseus","249":"Sitlacer","250":"Neththe","251":"Phuonidie","252":"Zeirna, Tablibik, Tacritau, Suphlatus, Sair, Barcus, Camaysar","253":"10°-30° Jabhah, Zubrah (Lion s mane), and 0°-20° Sarfah (Cor Leonis)","254":"ט","255":"9","256":"Leo","257":"ורכיאל","258":"Verachiel","259":"11","260":"The Daughter of the Flaming Sword","261":"A smiling woman holds the open jaws of a fierce and powerful lion","262":"Heart","263":"Horror, Dragons"}},{"key":"20","type":"path","hebrew":"יוד","name":"Yod","translation":"Hand","letter":"י","symbol":"♍","symbolMeaning":"Virgo","position":"4 to 6","conn":[4,6],"mysticNumber":"210","tarot":"Hermit","tarotTrump":"The Prophet of the Eternal; The Magus of the Voice of Power","tarotNum":"9","yetzirah":"Intelligence of Will","godName":"","scales":{"king":{"desc":"Green, yellowish","hex":"#ADFF2F"},"queen":{"desc":"Slate grey","hex":"#708090"},"emperor":{"desc":"Deep olive-green","hex":"#556B2F"},"empress":{"desc":"Plum colour","hex":"#DDA0DD"}},"fields":{"1":"20","2":"יוד","3":"Yod","4":"Hand","7":"בתולה","8":"Betulah","9":"♍","10":"Virgo","11":"ץפּרירון","12":"Tzaphiriron","13":"Scratchers","15":"210","16":"♀ - 🜃 - ☽","17":"4 to 6","18":"Intelligence of Will","19":"Hermit","20":"Green, yellowish","21":"#ADFF2F","22":"Slate grey","23":"#708090","24":"Deep olive-green","25":"#556B2F","26":"Plum colour","27":"#DDA0DD","28":"Isis (as Virgin)","29":"Heru-pa-Kraath","31":"The Hpo girls, the Lord of Yoga","32":"Bloated Corpse","36":"Attis","37":"[Attis], Ceres, Adonis [[Vesta, Flora]]","40":"Virgin, Anchorite, any solitary person or animal [[Rhinoceros]]","41":"Snowdrop, Lily, Narcissus [[Mistletoe]]","42":"Peridot","43":"The Lamp and Wand (Virile Force reserved), the Bread [[Lotus Wand]]","45":"Narcissus","46":"All anaphrodisiacs","48":"Invisibility, Parthenogenesis, Initiation (?)","52":"Conjunctio *","54":"Ⲓ","55":"ⲓ","56":"Yota","57":"10","58":"I,y,ee","59":"ي","60":"yā","61":"10","62":"Ι","63":"ι","64":"10","65":"Spinal weakness, Paralysis","187":"♍","188":"Virgo","189":"☿","190":"Mercury","191":"♆","192":"Neptune","193":"ההוי","194":"נפתלי","195":"Naphthali","196":"ויאל","197":"Veyel","198":"שלתיאל","199":"Shelathiel","200":"לסלרא","201":"Laslara","202":"ססיא","203":"Sasia","204":"אננאורה","205":"Ananaurah","206":"ראידיה","207":"Raydyah","208":"משפר","209":"Mishpar","210":"A virgin clad in linen, with an apple or pome granate","211":"Tall, fair, large man, with him a woman holding a large black oil jar","212":"An old man leaning on a staff and wrapped in a mantle","213":"Santal Flav","214":"Srorus","215":"Mastick","216":"זאפר","217":"Zepar","218":"16","220":"A soldier in red apparel and armour.","221":"בוטיש","222":"Botis","223":"17","224":"Mars/Mercury","225":"Viper (or) Human, with teeth and 2 horns, and with a sword.","226":"באתין","227":"Bathin","228":"18","229":"Venus","230":"A strong man with a serpent's tail, on a pale horse.","231":"אלוך","232":"Alloces","233":"52","234":"Venus","235":"Soldier with red leonine face and flaming eyes; rides great horse.","236":"שאין","237":"Camio","238":"53","239":"Mercury","240":"(1) Thrush. (2) Man with sharp sword seemeth to answer in burning ashes or coals of fire.","241":"מורם","242":"Murmur","243":"54","244":"Venus/Mars","245":"Warrior with ducal crown rides gryphon. Trumpeters.","246":"Isis","247":"Thumis","248":"Pi-Osiris","249":"Thoptius","250":"Panotragus","251":"Aphut","252":"Tabris, Susabo, Eirnils, Nitika, Haatan, Hatiphas, Zaren","253":"20°-30° Sarfah, Awwa (the Dog, two stars in f), and Simak (Spica Virginis)","254":"י","255":"10","256":"Virgo","257":"המליאל","258":"Hamaliel","259":"9","260":"The Prophet of the Eternal; The Magus of the Voice of Power","261":"Wrapped in a cloak and cowl, an ancient walketh bearing a lamp and staff","262":"The Back","263":"Mermaids (and Gemini, its Zodiacal Opposite), Banshees"}},{"key":"21","type":"path","hebrew":"כף","name":"Kaph","translation":"Palm","letter":"כ","symbol":"♃","symbolMeaning":"Jupiter","position":"4 to 7","conn":[4,7],"mysticNumber":"231","tarot":"Wheel of Fortune","tarotTrump":"The Lord of the Forces of Life","tarotNum":"10","yetzirah":"Intelligence of Conciliation.","godName":"אבא (4) אל אב (34)","scales":{"king":{"desc":"Violet","hex":"#EE82EE"},"queen":{"desc":"Blue","hex":"#0000FF"},"emperor":{"desc":"Very dark brown","hex":"#321414"},"empress":{"desc":"Bright blue rayed yellow","hex":"#00FFFF"}},"fields":{"1":"21","2":"כף","3":"Kaph","4":"Palm","6":"אבא (4) אל אב (34)","7":"צדק","8":"Tzedeq","9":"♃","10":"Jupiter","15":"231","17":"4 to 7","18":"Intelligence of Conciliation.","19":"Wheel of Fortune","20":"Violet","21":"#EE82EE","22":"Blue","23":"#0000FF","24":"Very dark brown","25":"#321414","26":"Bright blue rayed yellow","27":"#00FFFF","28":"Amoun-Ra","29":"Amoun-Ra","30":"The Left Ear (Aput)","31":"Brahma, Indra","32":"Liberality","36":"Zeus","37":"Jupiter, [Pluto]","38":"Philadelphia","40":"Eagle [[Praying Mantis]]","41":"Hyssop, Oak, Poplar, Fig [[Arnica, Cedar]]","42":"Amethyst, Lapis Lazuli","43":"The Sceptre","45":"Saffron","46":"Cocaine","48":"Power of Acquiring Political and other Ascendency","49":"Li","52":"Square and Rhombus","53":"Bigostry , Hypocrisy","54":"Ⲕ","55":"ⲕ","56":"Kappa","57":"20","58":"K","59":"ك","60":"käf","61":"20","62":"Κ","63":"κ","64":"20","65":"Gout","105":"Jupiter","106":"4","107":"יופיל","108":"Yophiel","109":"הסמאל","110":"Hismael","111":"Bethor","112":"Tin","113":"Samma Ajivo","114":"Right Discipline","115":"Right Upper Point","219":"Venus","224":"Mars/Mercury","254":"כ, ך","255":"20, 500","256":"Jupiter","257":"סחיאל","258":"Sachiel","259":"10","260":"The Lord of the Forces of Life","261":"A wheel of six shafts, whereon revolve the triad of Hermanubis, Sphinx, and Typhon","262":"Digestive System","263":"Incubi, Nightmares"}},{"key":"22","type":"path","hebrew":"למד","name":"Lamed","translation":"Ox Goad","letter":"ל","symbol":"♎","symbolMeaning":"Libra","position":"5 to 6","conn":[5,6],"mysticNumber":"253","tarot":"Justice","tarotTrump":"The Daughter of the Lords of Truth; The Ruler of Balance","tarotNum":"8","yetzirah":"Faithful Intelligence","godName":"","scales":{"king":{"desc":"Emerald green","hex":"#00C957"},"queen":{"desc":"Blue","hex":"#0000FF"},"emperor":{"desc":"Green","hex":"#008000"},"empress":{"desc":"Pale green","hex":"#98FB98"}},"fields":{"1":"22","2":"למד","3":"Lamed","4":"Ox Goad","7":"מאזנים","8":"Moznaim","9":"♎","10":"Libra","11":"עבירירון","12":"A'abiririon","13":"Clayey","15":"253","16":"♄ - 🜁 - ♀","17":"5 to 6","18":"Faithful Intelligence","19":"Justice","20":"Emerald green","21":"#00C957","22":"Blue","23":"#0000FF","24":"Green","25":"#008000","26":"Pale green","27":"#98FB98","28":"Ma","29":"Maat","31":"Yama","32":"Hacked in Pieces Corpse","36":"Themis, Minos, Aecus and Rhadamanthus","37":"Vulcan [[Venus, Nemesis]]","40":"Elephant [[Spider]]","41":"Aloe","42":"Emerald","43":"The Cross of Equilibrium","45":"Galbanum","46":"Tobacco","48":"Works of Justice and Equilibrium","51":"Greek Cross Solid, the Rose (3+7+12)","52":"Puella","54":"Ⲗ","55":"ⲗ","56":"Lauda","57":"30","58":"L","59":"ل","60":"läm","61":"30","62":"Λ","63":"λ","64":"30","65":"Kidney disorders","187":"♎","188":"Libra","189":"♀","190":"Saturn","191":"♇","192":"Pluto","193":"והיה","194":"אשר","195":"Asher","196":"יהאל","197":"Yahel","198":"חדקיאל","199":"Chedeqiel","200":"תרגבון","201":"Theregebon","202":"אחודראון","203":"Achodraon","204":"טרסני","205":"Tarasni","206":"סהרנץ","207":"Saharnatz","208":"שחדר","209":"Shachdar","210":"A dark man, in his right hand a spear and laurel branch and in his left a book","211":"A man, dark, yet delicious of countenance","212":"A man riding on an ass, preceded by a wolf","213":"Galbanum","214":"Bofor","215":"Mortum","216":"שאלוש","217":"Sallos","218":"19","220":"Solider with ducal crown riding a crocodile.","221":"פורשון","222":"Purson","223":"20","224":"Sol","225":"Lion-faced man riding a bear, carrying a viper. Trumpeter with him.","226":"מאראץ","227":"Marax","228":"21","229":"Mars/Mercury","230":"Human-faced bull.","231":"אוראוב","232":"Orobas","233":"55","234":"Jupiter","235":"Horse.","236":"גםור","237":"Gamori","238":"56","239":"Venus","240":"Beautiful woman, with duchess crown tied to her waist, riding great camel.","241":"ושו","242":"Oso","243":"57","244":"Mercury","245":"Leopard","246":"Zeuda","247":"Serucuth","248":"Omphta","249":"Aterechinis","250":"Ophionius","251":"Arepien","252":"Sialul, Sabrus, Librabis, Mizgitari, Causub, Salilus, Jazar","253":"Gafar (φ, ι, and κ in foot of Virgo), Zubáni (horns of Scorpio), and 0°-10° Iklil (the Crown)","254":"ל","255":"30","256":"Libra","257":"זוריאל","258":"Zuriel","259":"8","260":"The Daughter of the Lords of Truth; The Ruler of Balance","261":"A conventional figure of Justice with scales and balances","262":"Liver","263":"Fairies, Harpies"}},{"key":"23","type":"path","hebrew":"מים","name":"Mem","translation":"Water","letter":"מ","symbol":"🜄","symbolMeaning":"Water","position":"5 to 8","conn":[5,8],"mysticNumber":"276","tarot":"The Hanged Man - Cups - Queens","tarotTrump":"The Spirit of the Mighty Waters","tarotNum":"12","yetzirah":"Stable Intelligence","godName":"אל","scales":{"king":{"desc":"Deep blue","hex":"#00008B"},"queen":{"desc":"Sea-green","hex":"#2E8B57"},"emperor":{"desc":"Blue black","hex":"#000080"},"empress":{"desc":"White flecked purple","hex":"#E6E6FA"}},"fields":{"1":"23","2":"מים","3":"Mem","4":"Water","6":"אל","7":"מים","8":"Mayim","9":"🜄","10":"Water","15":"276","16":"Cold & Moist 🜄","17":"5 to 8","18":"Stable Intelligence","19":"The Hanged Man - Cups - Queens","20":"Deep blue","21":"#00008B","22":"Sea-green","23":"#2E8B57","24":"Blue black","25":"#000080","26":"White flecked purple","27":"#E6E6FA","28":"Tum, Ptah, Auramoth (as Water), Asar (as Hanged Man), Hekar, Isis [[Hathor]","29":"Ⲓⲋⲅⳋⲟⲩⲣⲉⲑ","30":"The Belly and Back (Sekhet)","31":"Soma [Apas]","32":"Water","33":"Apo-Bhawana","36":"Poseidon","37":"Neptune [[Rhea]]","38":"John, Jesus as Hanged Man","40":"Eagle-Snake-Scorpion (Cherub of Water)","41":"Lotus, all Water Plants","42":"Beryl or Aquamarine","43":"The Cup and Cross of Suffering, the Wine [[Water of Lustration]]","45":"Onycha, Myrrh","46":"Caseara, all purges","47":"Sulphates","48":"The Great Work, Talismans, Crystal-gazing, & c.","49":"Tui","52":"Those of 🜄y Triplicity","53":"Audere","54":"Ⲙ","55":"ⲙ","56":"Me","57":"40","58":"M","59":"م","60":"mīm","61":"40","62":"Μ","63":"μ","64":"40","65":"Chill","219":"Venus","224":"Venus","254":"מ, ם","255":"40, 600","256":"Water","259":"12","260":"The Spirit of the Mighty Waters","261":"The figure of a hanged or crucified man","262":"Organs of Nutrition","263":"Nymphs and Undines, Nereids, etc."}},{"key":"24","type":"path","hebrew":"נון","name":"Nun","translation":"Fish","letter":"נ","symbol":"♏","symbolMeaning":"Scorpio","position":"6 to 7","conn":[6,7],"mysticNumber":"300","tarot":"Death","tarotTrump":"The Child of the Great Transformers; The Lord of the Gate of Death","tarotNum":"13","yetzirah":"Imaginative Intelligence","godName":"","scales":{"king":{"desc":"Green blue","hex":"#006400"},"queen":{"desc":"Dull brown","hex":"#964B00"},"emperor":{"desc":"Venetian red","hex":"#C80815"},"empress":{"desc":"Livid indigo brown (like a black beetle)","hex":"#565051"}},"fields":{"1":"24","2":"נון","3":"Nun","4":"Fish","7":"אקרב","8":"Akrab","9":"♏","10":"Scorpio","11":"נחשתירון","12":"Necheshthiron","13":"Brazen","15":"300","16":"♂ - 🜄","17":"6 to 7","18":"Imaginative Intelligence","19":"Death","20":"Green blue","21":"#006400","22":"Dull brown","23":"#964B00","24":"Venetian red","25":"#C80815","26":"Livid indigo brown (like a black beetle)","27":"#565051","28":"Merti goddesses, Typhon, Apep, Khephra","29":"Hammemit","30":"The Belly and Back (Sekhet)","31":"Kundalini [Yama]]","32":"Skeleton Corpse","36":"Ares [[Apollo the Pythean, Thanatos]]","37":"Mars [[Mors]]","40":"Scorpio, Beetle, Crayfish or Lobster, Wolf [[all Reptiles, Shark, Crablouse]]","41":"Cactus [[Nettle, all poisonous plants]]","42":"Snakestone [[Greenish Turquoise]]","43":"The Pain of the Obligation [[The Oath]]","44":"AUMGN","45":"Siamese Benzoin, Opoponax","48":"Necromancy","52":"Rubeus*","54":"Ⲛ","55":"ⲛ","56":"Nr","57":"50","58":"N","59":"ن","60":"nūn","61":"50","62":"Ν","63":"ν","64":"50","65":"Cancer","187":"♏","188":"Scorpio","189":"♂","190":"Pluto","191":"♅","192":"Uranus","193":"וההי","194":"דן","195":"Dan","196":"סוסול","197":"Susul","198":"סאיציאל","199":"Saitziel","200":"בתחון","201":"Bethehon","202":"סעקנב","203":"Sahaqanab","204":"מוץ","205":"Kamotz","206":"ננדוהר","207":"Nundohar","208":"ותרודיאל","209":"Uthrodiel","210":"A man with a lance in his right hand, in his left a human head","211":"A man riding a camel, with a scorpion in his hand","212":"A horse and a wolf","213":"Opoponax","214":"As for Asc.","215":"As for Asc.","216":"יפוש","217":"Ipos","218":"22","219":"Mars","220":"Angel with lions head, gooses feet, horses tail.","221":"אים","222":"Aim","223":"23","224":"Venus","225":"Man with 3 heads a serpent s, a mans (having two stars on his brow), and a calf s. Rides on viper and bears firebrand).","226":"נבר","227":"Naberius","228":"24","229":"Luna","230":"A black crane with a sore throat - he flutters.","231":"און","232":"Amy","233":"58","234":"Mercury","235":"Flaming fire.","236":"וריאץ","237":"Oriax","238":"59","239":"Luna","240":"Lion on horse, with serpents tail, carries in right hand two hissing serpents.","241":"נפול","242":"Napula","243":"60","244":"Venus","245":"Lion with Gryphon's wings.","246":"Arimanius","247":"Sentacer","248":"Merota","249":"Tepiseuth","250":"Panotragus","251":"Senciner","252":"Nantur, Toglas, Zalburis, Alphun, Tukiphat, Zizuph, Cuniali","253":"10°-30° Iklil, Kalb (Cor Scorpionis), and 0°-20° Shaulah (tail of Scorpio)","254":"נ, ן","255":"50, 700","256":"Scorpio","257":"ברכיאל","258":"Barachiel","259":"13","260":"The Child of the Great Transformers; The Lord of the Gate of Death","261":"A skeleton with a scythe mowing men; the scythe handle is a Tau","262":"Intestines","263":"Lamiae, Stryges, Witches"}},{"key":"25","type":"path","hebrew":"סמך","name":"Samekh","translation":"Prop","letter":"ס","symbol":"♐","symbolMeaning":"Sagittarius","position":"6 to 9","conn":[6,9],"mysticNumber":"325","tarot":"Temperence","tarotTrump":"The Daughter of the Reconcilers; The Bringer Forth of Life","tarotNum":"14","yetzirah":"Intelligence of Probation or Tentative One","godName":"","scales":{"king":{"desc":"Blue","hex":"#0000FF"},"queen":{"desc":"Yellow","hex":"#FFFF00"},"emperor":{"desc":"Blueish mauve","hex":"#9370DB"},"empress":{"desc":"Dark vivid blue","hex":"#002FA7"}},"fields":{"1":"25","2":"סמך","3":"Samekh","4":"Prop","7":"קשת","8":"Qesheth","9":"♐","10":"Sagittarius","11":"נחשירון","12":"Necheshiron","13":"Serpentine","15":"325","16":"☉ - 🜂 - ♃","17":"6 to 9","18":"Intelligence of Probation or Tentative One","19":"Temperence","20":"Blue","21":"#0000FF","22":"Yellow","23":"#FFFF00","24":"Blueish mauve","25":"#9370DB","26":"Dark vivid blue","27":"#002FA7","28":"Nephthys","29":"Ⲁⲣⲱⲩⲉⲣⲓⲋ","31":"Vishnu (Horse-Avatar)","32":"Limited Aperture","36":"Apollo, Artemis (hunters)","37":"Diana (Archer) [[Iris]]","40":"Centaur, Horse, Hippogriff, Dog","41":"Rush","42":"Jacinth","43":"The Arrow (swift and straight application of force)","44":"ON","45":"Lign-aloes","48":"Transmutations [[Vision of Universal Peacock]]","51":"The Rose (5x5)","52":"Acquisitio*","54":"Ⲝ","55":"ⲝ","56":"Ksi","57":"60","58":"X","59":"س","60":"sīn","61":"60","62":"Ξ","63":"ξ","64":"60","65":"Apoplexy,Thrombosis","187":"♐","188":"Sagittarius","189":"♃","190":"Cauda Draconis","191":"♆","192":"Neptune","193":"ויהה","194":"בנימן","195":"Benjamin","196":"סויעסאל","197":"Suyasel","198":"סריטיאל","199":"Saritiel","200":"אהוז","201":"Ahoz","202":"לברמין","203":"Lebarmin","204":"משראת","205":"Mishrath","206":"והרין","207":"Vehrin","208":"אבוהא","209":"Aboha","210":"A man with 3 bodies 1 black, 1 red, 1 white","211":"A man leading cows, and before him an ape and bear","212":"A man leading another by his hair and slaying him","213":"Lign-aloes","214":"Foi Lori","215":"Gaxisphilium","216":"גלאסלבול","217":"Glasyalabolas","218":"25","219":"Mars/Mercury","220":"A dog with a gryphons wings.","221":"בים","222":"Bime","223":"26","224":"Venus","225":"Dragon with 3 heads a dog s, man s, and gryphon s.","226":"רונוו","227":"Ronove","228":"27","229":"Mars/Luna","230":"A monster (probably a dolphin).","231":"זאגן","232":"Zagan","233":"61","234":"Sol/Mercury","235":"Bull with Gryphon's wings.,","236":"ואל","237":"Volac","238":"62","239":"Mercury","240":"Child with angels wings rides a two-headed dragon","241":"אנדר","242":"Andras","243":"63","244":"Luna","245":"Angel with raven's head. Rides black wolf, carries sharp sword.","246":"Tolmophta","247":"Eregbuo","248":"Tomras","249":"Sagen","250":"Zeraph","251":"Chenen","252":"Risnuch, Suclagus, Kirtabus, Schachlil, Colopatiron, Zeffar","253":"20°-30° Shaulah, Naaim (stars in Pegasus), and Baldah (no constellation)","254":"ס","255":"60","256":"Sagittarius","257":"אדוכיאל","258":"Advachiel","259":"14","260":"The Daughter of the Reconcilers; The Bringer Forth of Life","261":"The figure of Diana huntress","262":"Hips and Thighs","263":"Centaurs"}},{"key":"26","type":"path","hebrew":"עין","name":"Ayin","translation":"Eye","letter":"ע","symbol":"♑","symbolMeaning":"Capricorn","position":"6 to 8","conn":[6,8],"mysticNumber":"351","tarot":"The Devil","tarotTrump":"The Lord of the Gates of Matter; The Child of the Forces of Time","tarotNum":"15","yetzirah":"Renovating Intelligence","godName":"","scales":{"king":{"desc":"Indigo","hex":"#4B0082"},"queen":{"desc":"Black","hex":"#000000"},"emperor":{"desc":"Light translucent pinksh brown","hex":"#C8A298"},"empress":{"desc":"Cold dark grey near black","hex":"#292929"}},"fields":{"1":"26","2":"עין","3":"Ayin","4":"Eye","7":"גדי","8":"Gedi","9":"♑","10":"Capricorn","11":"דגדגירון","12":"Dagdagiron","13":"Fishy","15":"351","16":"♀ - 🜃 - ☽","17":"6 to 8","18":"Renovating Intelligence","19":"The Devil","20":"Indigo","21":"#4B0082","22":"Black","23":"#000000","24":"Light translucent pinksh brown","26":"Cold dark grey near black","27":"#292929","28":"Khem (Set)","29":"Set","30":"The Buttocks and Anus (Eye of Hoor)","31":"Lingam, Yoni","32":"Putrid Corpse","36":"Pan, Priapus","37":"Pan, Vesta, Bacchus","40":"Goat, Ass [[Oyster]]","41":"Indian Hemp, Orchis Root, Thistle [[Yohimba]]","42":"Black Diamond","43":"The Secret Force, Lamp","44":"ON","45":"Musk, Civet ( also ♄ian Perfumes)","46":"Orchis [Satyrion]","48":"The Witches' Sabbath so-called, the Evil Eye","51":"Calvary Cross of 10, Solid","52":"Carcer*","54":"Ⲟ","55":"ⲟ","56":"Ow","57":"70","58":"O","59":"ع","60":"äyn","61":"70","62":"Ξ","63":"ο","64":"70","65":"Arthritis","187":"♑","188":"Capricorn","189":"♄","190":"Mars","191":"♇","192":"Pluto","193":"היהו","194":"זבולן","195":"Zebulon","196":"כשניעיה","197":"Kashenyaiah","198":"שמקיאל","199":"Samqiel","200":"סנדלעי","201":"Sandali","202":"אלויר","203":"Aloyar","204":"מסנין","205":"Misnim","206":"יסיסיה","207":"Yasyasyah","208":"יסגדיברודיאל","209":"Yasgedibarodiel","210":"A man holding in his right hand a javelin and in his left a lapwing.","211":"A man with an ape running before him","212":"A man holding a book which he opens and shuts","213":"Assafoetida","214":"Colophonum","215":"Cubel Pepper","216":"ברית","217":"Berith","218":"28","219":"Venus","220":"Gold-crowned soldier in red on a red horse. Bad breath.","221":"אשתרות","222":"Asteroth","223":"29","224":"Venus","225":"Hurtful angel or infernal dragon, like Berith, with a viper [breath bad].","226":"פורנאש","227":"Forneus","228":"30","229":"Luna","230":"Sea monster.","231":"האור","232":"Haures","233":"64","234":"Venus","235":"Leopard.","236":"אנדראלף","237":"Andrealphus","238":"65","239":"Luna","240":"Noisy Peacock","241":"כימאור","242":"Kimaris","243":"66","244":"Luna","245":"Warrior on black horse.","246":"Soda","247":"Themeso","248":"Riruphta","249":"Epima","250":"Monuphtha","251":"Homoth","252":"Sezarbil, Azeph, Armilus, Kataris, Razanil, Bucaphi, Mastho","253":"Sa ad al-Zábih (the Slaughterer s Luck), Sa ad al-Bal a (Glutton s Luck), and 0°-10° Saad al Sa ad (Luck of Lucks, stars in Aquarius)","254":"ע","255":"70","256":"Capricorn","257":"הנאל","258":"Hanael","259":"15","260":"The Lord of the Gates of Matter; The Child of the Forces of Time","261":"The figure of Pan or Priapus","262":"Genital System","263":"Satyrs and Fauns, Panic-demons"}},{"key":"27","type":"path","hebrew":"פה","name":"Pe","translation":"Mouth","letter":"פ","symbol":"♂","symbolMeaning":"Mars","position":"7 to 8","conn":[7,8],"mysticNumber":"378","tarot":"The House of God","tarotTrump":"The Lord of the Hosts of the Mighty","tarotNum":"16","yetzirah":"Exciting Intelligence","godName":"אדני (65)","scales":{"king":{"desc":"Scarlet","hex":"#FF2400"},"queen":{"desc":"Red","hex":"#FF0000"},"emperor":{"desc":"Rich amber","hex":"#FFBF00"},"empress":{"desc":"Bright red rayed azure or orange","hex":"#FF4500"}},"fields":{"1":"27","2":"פה","3":"Pe","4":"Mouth","6":"אדני (65)","7":"מאדים","8":"Madim","9":"♂","10":"Mars","15":"378","17":"7 to 8","18":"Exciting Intelligence","19":"The House of God","20":"Scarlet","21":"#FF2400","22":"Red","23":"#FF0000","24":"Rich amber","25":"#FFBF00","26":"Bright red rayed azure or orange","27":"#FF4500","28":"Horus","29":"Mentu","30":"The Right Nostril (Khenti-Khas)","31":"[[Krishna]]","32":"Blood-red","35":"Tuisco","36":"Ares [[Athena]]","37":"Mars","38":"Pergamos","40":"Horse, Bear, Wolf [[Boar]]","41":"Absinthe, Rue","42":"Ruby, any red stone","43":"The Sword","45":"Pepper, Dragonís Blood, all Hot Pungent Odours","48":"Works of Wrath and Vengeance","49":"Kan","52":"Pentagram","53":"Cruelty (Wrath)","54":"Ⲡ","55":"ⲡ","56":"Pi","57":"80","58":"P","59":"ف","60":"fa","61":"80","62":"Π","63":"π","64":"80","65":"Inflammation","105":"Mars","106":"5","107":"גראפיאל","108":"Graphiel","109":"ברצבאל","110":"Bartzabel","111":"Phaleg","112":"Iron","113":"Samma Vayamo","114":"Right Energy","115":"Left Upper Point","219":"Venus","254":"פ, ף","255":"80, 800","256":"Mars","257":"זמאל","258":"Zamael","259":"16","260":"The Lord of the Hosts of the Mighty","261":"A tower struck by forked lightning","262":"Muscular System","263":"Furies, Chimaeras, Boars (as in Calydon), etc."}},{"key":"28","type":"path","hebrew":"צדי","name":"Tzaddi","translation":"Fish-hook","letter":"צ","symbol":"♒","symbolMeaning":"Aquarius","position":"7 to 9","conn":[7,9],"mysticNumber":"406","tarot":"The Star","tarotTrump":"The Daughter of the Firmament; The Dweller Between the Waters","tarotNum":"17","yetzirah":"Natural Intelligence","godName":"","scales":{"king":{"desc":"Violet","hex":"#EE82EE"},"queen":{"desc":"Sky blue","hex":"#87CEEB"},"emperor":{"desc":"Scarlet, flecked gold","hex":"#DC143C"},"empress":{"desc":"White tinged purple","hex":"#F5F0FF"}},"fields":{"1":"28","2":"צדי","3":"Tzaddi","4":"Fish-hook","7":"דלי","8":"Deli","9":"♒","10":"Aquarius","11":"בהימירון","12":"Bahimiron","13":"Bestial","15":"406","16":"♄ - 🜁 - ☿","17":"7 to 9","18":"Natural Intelligence","19":"The Star","20":"Violet","21":"#EE82EE","22":"Sky blue","23":"#87CEEB","24":"Scarlet, flecked gold","26":"White tinged purple","27":"#F5F0FF","28":"Ahepi, Aroueris","29":"Nuit","30":"The Reins (Lords of Kereba)","31":"[[The Maruts]]","32":"Purple Corpse","36":"[[Athena]] Ganymede","37":"Juno [[Æolus]]","40":"Man or Eagle (Cherub of Air), Peacock","41":"[Olive], Cocoanut","42":"Artificial Glass [[Chalcedony]]","43":"The Censer or Aspergillus","45":"Galbanum","46":"All diuretics","48":"Astrology","52":"Tristitia*","54":"Ⲯ","55":"ⲯ","56":"Psi","57":"700","58":"Ps","59":"ص","60":"sād","61":"90","62":"Ψ","63":"ψ","64":"700","65":"Cystitis","187":"♒","188":"Aquarius","189":"♄","190":"Neptune","191":"♅","192":"Uranus","193":"היוה","194":"ראובן","195":"Reuben","196":"אנסואל","197":"Ansuel","198":"צכמקיאל","199":"Tzamiqiel","200":"עתור","201":"Athor","202":"פלאון","203":"Polayan","204":"סספם","205":"Saspam","206":"אבדרון","207":"Abdaron","208":"גרודיאל","209":"Gerodiel","210":"A man with bowed head and a bag in his hand.","211":"A man arrayed like a king, looking with pride and conceit on all around him","212":"A small-headed man dressed like a woman, and with him an old man","213":"Euphorbium","214":"Stammonia","215":"Rhubarb","216":"פוראש","217":"Foras","218":"31","219":"Mercury","220":"A strong man in human shape.","221":"אסמדאי","222":"Asmoday","223":"32","224":"Sol","225":"3 heads (bull, man, ram), snake s tail, goose s feet. Rides, with lance and banner, on a dragon.","226":"געף","227":"Gaap","228":"33","229":"Mercury","230":"Like a guide. To be kings.","231":"אמדוך","232":"Amdusias","233":"67","234":"Venus","235":"(1) Unicorn. (2) Dilatory bandmaster.","236":"בליאל","237":"Belial","238":"68","239":"Sol","240":"Two beautiful angels sitting in chariot of fire.","241":"דכאוראב","242":"Decarabia","243":"69","244":"Luna","245":"A star in a pentacle.","246":"Brondeus","247":"Oroasoer","248":"Vucula","249":"Astiro","250":"Proteus","251":"Tepisatras","252":"Æglun, Zuphlas, Phaldor, Rosabis, Adjuchas, Zophas, Halacho","253":"10°-30° Sa ad al-Sa ad, Sa;ad al-Akhbiyah (Luck of Tents), and 0°-20° Fargh the former (spout of the Urn)","254":"צ, ץ","255":"90, 900","256":"Aquarius","257":"כאמבריאל","258":"Cambriel","259":"17","260":"The Daughter of the Firmament; The Dweller Between the Waters","261":"The figure of a water nymph disporting herself","262":"Kidneys, Bladder, Etc.","263":"Water Nymphs, Sirens, Lorelai, Mermaids (cf. Virgo)"}},{"key":"29","type":"path","hebrew":"פוף","name":"Qoph","translation":"Back of head","letter":"ק","symbol":"♓","symbolMeaning":"Pisces","position":"7 to 10","conn":[7,10],"mysticNumber":"435","tarot":"The Moon","tarotTrump":"The Ruler of Flux and Reflux; The Child of the Sons of the Mighty","tarotNum":"18","yetzirah":"Corporeal Intelligence","godName":"","scales":{"king":{"desc":"Crimson (ultra violet)","hex":"#8A2BE2"},"queen":{"desc":"Buff, flecked silver-White","hex":"#CCCCCC"},"emperor":{"desc":"Blue black","hex":"#000080"},"empress":{"desc":"Stone colour","hex":"#AAADB2"}},"fields":{"1":"29","2":"פוף","3":"Qoph","4":"Back of head","7":"דגים","8":"Dagim","9":"♓","10":"Pisces","11":"נשימירון","12":"Nashimiron","13":"Malignant Woman","15":"435","16":"♂ - 🜄","17":"7 to 10","18":"Corporeal Intelligence","19":"The Moon","20":"Crimson (ultra violet)","21":"#8A2BE2","22":"Buff, flecked silver-White","23":"#CCCCCC","24":"Blue black","25":"#000080","26":"Stone colour","27":"#AAADB2","28":"Khephra (as Scarab in Tarot Trump)","29":"Anubi","31":"Vishnu (Matsya Avatar)","32":"Conduct","36":"Poseidon [[Hermes Psychopompus]]","37":"Neptune","40":"Fish, Dolphin [[Beetle, Dog, Jackal]]","41":"Unicellular Organisms, Opium [[Mangrove]]","42":"Pearl","43":"The Twilight of the Place and Magic Mirror","45":"Ambergris [[Menstrual Fluid]]","46":"All narcotics","48":"Bewitchments, Casting Illusions","52":"Laetitia*","54":"Ⲭ","55":"ⲭ","56":"Khi","57":"90","58":"Q","59":"ق","60":"qäf","61":"100","62":"Ρ","63":"ϱ","64":"90","65":"Gout","187":"♓","188":"Pisces","189":"♃","190":"Venus","191":"♆","192":"Neptune","193":"ההיו","194":"שמעון","195":"Simeon","196":"פשיאל","197":"Pasiel","198":"וכביאל","199":"Vakabiel","200":"רמרא","201":"Ramara","202":"נתדוריאל","203":"Nathdorinel","204":"בהלמי","205":"Bihelami","206":"אורון","207":"Avron","208":"סטריף","209":"Satrip","210":"A man with two bodies, but joining their hand.","211":"A grave man pointing to the sky.","212":"A man of grave and thoughtful face, with a bird in his hand, before him a woman and an ass","213":"Thyme","214":"Coxium","215":"Santal Alb","216":"פורפור","217":"Furfur","218":"34","219":"Mars","220":"(1) Hart with fiery tail. (2) Angel.","221":"מרחוש","222":"Marchosias","223":"35","224":"Luna","225":"Wolf with a gryphon s wings and serpent s tail. Breathes flames.","226":"ישטולוש","227":"Stolas","228":"36","229":"Jupiter","230":"Raven.","231":"שאר","232":"Seere","233":"70","234":"Jupiter","235":"Beautiful man on winged horse.","236":"רןטאל","237":"Dantalion","238":"71","239":"Venus","240":"Man with many countenances, all mens and womens, carries a book in right hand.","241":"אנדרומאל","242":"Andromalius","243":"72","244":"Mars","245":"Man holding a great serpent.","246":"Rephan","247":"Archatapias","248":"Sourut","249":"Thopibui","250":"Phallophorus","251":"Atembui","252":"Tarab, Misran, Labus, Kalab, Hahab, Marnes, Sellen","253":"20°-30° Fargh the former, Fargh the latter (hind lip of Urn), and Risháa (navel of Fish s belly)","254":"ק","255":"100","256":"Pisces","257":"אמניציאל","258":"Amnitziel","259":"18","260":"The Ruler of Flux and Reflux; The Child of the Sons of the Mighty","261":"The waning moon","262":"Legs and Feet","263":"Phantoms, Werewolves"}},{"key":"30","type":"path","hebrew":"ריש","name":"Resh","translation":"Head","letter":"ר","symbol":"☉","symbolMeaning":"Sol","position":"8 to 9","conn":[8,9],"mysticNumber":"465","tarot":"The Sun","tarotTrump":"The Lord of the Fire of the World","tarotNum":"19","yetzirah":"Collecting Intelligence","godName":"אלה(36)","scales":{"king":{"desc":"Orange","hex":"#FFA500"},"queen":{"desc":"Gold Yellow","hex":"#FFD700"},"emperor":{"desc":"Dark brown","hex":"#654321"},"empress":{"desc":"Amber rayed red","hex":"#FFBF00"}},"fields":{"1":"30","2":"ריש","3":"Resh","4":"Head","6":"אלה(36)","7":"שמש","8":"Shemesh","9":"☉","10":"Sol","15":"465","17":"8 to 9","18":"Collecting Intelligence","19":"The Sun","20":"Orange","21":"#FFA500","22":"Gold Yellow","23":"#FFD700","24":"Dark brown","25":"#654321","26":"Amber rayed red","27":"#FFBF00","28":"Ra","29":"Ra","30":"The Right Eye (Hathor)","31":"Agni [Tejas], Yama [Last Judgement]","32":"Light","33":"Vision of Surya","36":"Helios, Apollo","37":"Apollo [[Ops]]","38":"Smyrna","40":"Lion, Sparrowhawk [[Leopard]]","41":"Sunflower, Laural, Heliotrop [[Nut, Galangal]]","42":"Crysolith","43":"The Lamen or Bow and Arrow","44":"IAO : INRI","45":"Olibanum, Cinnamon, all Glorious Odours","46":"Alcohol","48":"The Red Tincture, Power of Acquiring Wealth","49":"Li and Khien","52":"Hexagram","53":"(pride)","54":"Ⲣ","55":"ⲣ","56":"Ro","57":"100","58":"R","59":"ر","60":"rā","61":"200","62":"Ρ","63":"ρ","64":"100","65":"Repletion","105":"Sol","106":"6","107":"נכיאל","108":"Nakhiel","109":"סורת","110":"Sorath","111":"Och","112":"Gold","113":"Samma Samadhi","114":"Right Rapture","115":"Center Point","254":"ר","255":"200","256":"Sol","257":"מיכאל","258":"Michael","259":"19","260":"The Lord of the Fire of the World","261":"The Sun","262":"Circulatory System","263":"Will o' the Wisp"}},{"key":"31","type":"path","hebrew":"שין","name":"Shin","translation":"Tooth","letter":"ש","symbol":"🜂","symbolMeaning":"Fire","position":"8 to 10","conn":[8,10],"mysticNumber":"496","tarot":"The Angel or Last Judgement - Wands - Kings or Knights","tarotTrump":"The Spirit of the Primal Fire","tarotNum":"20","yetzirah":"Perpetual Intelligence","godName":"אלהים","scales":{"king":{"desc":"Glowing orange scarlet","hex":"#FF4500"},"queen":{"desc":"Vermillion","hex":"#FF4D00"},"emperor":{"desc":"The 7 prismatic colours, the violet being outside","hex":"#E06040"},"empress":{"desc":"Vermillion flecked crimson & emerald","hex":"#E34234"}},"fields":{"1":"31","2":"שין","3":"Shin","4":"Tooth","6":"אלהים","7":"אש","8":"Ash","9":"🜂","10":"Fire","15":"496","16":"Hot & Dry 🜂","17":"8 to 10","18":"Perpetual Intelligence","19":"The Angel or Last Judgement - Wands - Kings or Knights","20":"Glowing orange scarlet","21":"#FF4500","22":"Vermillion","23":"#FF4D00","24":"The 7 prismatic colours, the violet being outside","26":"Vermillion flecked crimson & emerald","27":"#E34234","28":"Thoum-Aesh-Neith, Mau, Kabeshunt,\n Horus, Tarpesheth","29":"Mau","30":"The Teeth - The Breast","31":"Surya (Sun)","32":"Fire","33":"Agni-Bhawana","36":"Hades","37":"Vulcan, Pluto","38":"Mark","40":"Lion (Cherub of Fire)","41":"Red Poppy, Hibiscus, Nettle [[all scarlet flowers]]","42":"Fire Opal","43":"The Wand or Lamp, Pyramid of 🜂 [[The Thurible]]","45":"Olibanum, all Fiery Odours","47":"Nitrates","48":"Evocation, Pyromancy","49":"Kan","52":"Those of 🜂y Triplicity","53":"Velle","54":"Ⳃ","55":"ⳃ","56":"Shai","57":"900","58":"T","59":"ش","60":"shīn","61":"300","62":"Ϡ","63":"ϡ","64":"900","65":"Fever","66":"ה","67":"Water, Taste","68":"גהון","69":"Gihon","70":"מערב","71":"Maareb","72":"West","73":"Thahebyobeaatan","74":"גבריאל","75":"Gabriel","76":"תרשיס","77":"Tharsis","78":"תליהד","79":"Taliahad","80":"Niksa","81":"בריאה","82":"Beriah","83":"Creative World","84":"סג","85":"Seg","86":"63","87":"יוד הא ואו הא","88":"נשמה","89":"Neshamah","90":"Ariton","91":"⊖","92":"Right Upper Point","93":"The Queen of the Thrones of Flame. 20° ♓ to 20° ♈, including part of Andromeda.","94":"The Queen of the Thrones of the Waters. 20° ♊ to 20° ♋","95":"The Queen of the Thrones of Air. 20° ♍ to 20° ♎","96":"The Queen of the Thrones of the Earth. 20° ♐ to 20° ♑","97":"Apas","98":"Silver Crescent","99":"vedanā","100":"Feeling","101":"Chyle, Lymph","102":"Sorrow can be remedied","103":"Holding","104":"Nutrition","254":"ש","255":"300","256":"Fire","259":"20","260":"The Spirit of the Primal Fire","261":"Israfel blowing the Last Trumpet; the dead arising from their tombs","262":"Organs of Circulation","263":"Salamanders"}},{"key":"32","type":"path","hebrew":"תו","name":"Tav","translation":"Tau (as Egyptian)","letter":"ת","symbol":"♄","symbolMeaning":"Saturn","position":"9 to 10","conn":[9,10],"mysticNumber":"528","tarot":"The Universe","tarotTrump":"The Great One of the Night of Time","tarotNum":"21","yetzirah":"Administrative Intelligence","godName":"אב(3) יה(15)","scales":{"king":{"desc":"Indigo","hex":"#4B0082"},"queen":{"desc":"Black","hex":"#000000"},"emperor":{"desc":"","hex":"#1C1C2E"},"empress":{"desc":"Black rayed blue","hex":"#00008B"}},"fields":{"1":"32","2":"תו","3":"Tav","4":"Tau (as Egyptian)","6":"אב(3) יה(15)","7":"שבתאי","8":"Shabbathai","9":"♄","10":"Saturn","15":"528","17":"9 to 10","18":"Administrative Intelligence","19":"The Universe","20":"Indigo","21":"#4B0082","22":"Black","23":"#000000","26":"Black rayed blue","27":"#00008B","28":"Sebek,Mako","30":"The Right Earh (Aput)","31":"Brahma, Indra","32":"Quiescence","36":"[Athena]","37":"Saturn [[Terminus, Astræa]]","38":"Ephesus","40":"Crocodile","41":"Ash, Cypress, Hellebore, Yew, Nightshade [[Elm]]","42":"Onyx","43":"A Sickle","45":"Assafœtida, Scammony, Indigo, Sulphur (all Evil Odours)","47":"Lead","48":"Works of Malediction and Death","49":"Khan","52":"Triangle","53":"Envy (Avarice)","54":"Ⲧ","55":"ⲧ","56":"Taw","57":"300","59":"ت","60":"tä","61":"400","62":"Τ","63":"τ","64":"300","65":"Arteriosclerosis","66":"י","67":"Fire, Sight","68":"פישון","69":"Pison","70":"דרום","71":"Darom","72":"South","73":"Ohooohatan","74":"מיכאל","75":"Michael","76":"שרף","77":"Seraph","78":"אראל","79":"Aral","80":"Djin","81":"אצילות","82":"Atzilut","83":"Archetypal World","84":"עב","85":"Aub","86":"72","87":"יוד הי ויו הי","88":"חיה","89":"Chiah","90":"Paimon","91":"🜍","92":"Right Lower Point","93":"The Lord of the Flame and the Lightning. The King of the Spirits of Fire. Rules 20° ♏ to 20° ♐, including part of Hercules.","94":"The Lord of the Waves and the Waters. The King of the Hosts of the Sea. 20° ♒ to 20° ♓, including most of Pegasus.","95":"The Lord of the Winds and the Breezes. The King of the Spirits of Air. 20° ♉ to 20° ♊","96":"The Lord of the Wide and Fertile Land. The King of the Spirits of Earth. 20° ♌ to 20° ♍","97":"Agni or Tejas","98":"Red Triangle","99":"sañña","100":"Perception","101":"Blood","102":"Sorrow has a remedy in the Eightfold Path","103":"Moving","104":"Moving","105":"Saturn","106":"3","107":"אגיאל","108":"Agiel","109":"זזאל","110":"Zazel","111":"Arathron","112":"Lead","113":"Samma Sati and Samaditthi","114":"Right Recollection and Right Viewpoint","115":"Top Point","254":"ת","255":"400","256":"Saturn","257":"כשיאל","258":"Cassiel","259":"21","260":"The Great One of the Night of Time","261":"Should contain a demonstration of the quadrature of the circle","262":"Excretory System","263":"Ghouls, Larvae, Corpse Candles"}},{"key":"32 bis","type":"bis","hebrew":"תו","name":"Tav","translation":"","letter":"ת","symbol":"🜃","symbolMeaning":"Earth","position":"","conn":null,"mysticNumber":"","tarot":"Empresses - Coins","tarotTrump":"","tarotNum":"","yetzirah":"","godName":"אדני הארץ","scales":{"king":{"desc":"Citrine, Russet, Olive, Black","hex":"#E4D00A"},"queen":{"desc":"Amber","hex":"#FFBF00"},"emperor":{"desc":"","hex":"#8B7355"},"empress":{"desc":"Black and yellow","hex":"#000000"}},"fields":{"1":"32 bis","2":"תו","3":"Tav","6":"אדני הארץ","7":"ארץ","8":"Aretz","9":"🜃","10":"Earth","16":"Cold & Dry 🜃","19":"Empresses - Coins","20":"Citrine, Russet, Olive, Black","21":"#E4D00A, #80461B, #808000, #000000","22":"Amber","23":"#FFBF00","26":"Black and yellow","27":"#000000","28":"Satem,Ahapshi,Nephthys,Ameshet","30":"The Bones (אלים חיים)","31":"[[Prithivi]]","32":"Earth","33":"Prithiva-Bhawana","36":"[Demeter] [[Gaia]]","37":"Ceres","38":"Luke","40":"Bull (Cherub of Earth)","41":"Oak, Ivy [[Cereals]]","42":"Salt","43":"The Pantacle or [[Bread and]] Salt","45":"Storax, all Dull and Heavy Odours","47":"Bismuth","48":"Alchemy, Geomancy, Making of Pantacles [[Travels on the Astral Plane]]","49":"Kan","52":"Those of 🜃y Triplicity","53":"Tacere","62":"Υ","63":"υ","64":"400","65":"Sluggishness","66":"הּ","67":"Earth, Touch","68":"פרת","69":"Phrath","70":"צפון","71":"Tzaphon","72":"North","73":"Thahaaothahe","74":"אוריאל","75":"Auriel","76":"כרוב","77":"Kerub","78":"פורלאך","79":"Phorlakh","80":"Ghob","81":"עשיה","82":"Assiah","83":"Material World","84":"בן","85":"Ben","86":"52","87":"יוד הה וו הה","88":"נפש","89":"Nephesh","90":"Amaimon","91":"⊖","92":"Left Lower Point","93":"The Princess of the Shining Flame. The Rose of the Palace of Fire. Rules one Quadrant of Heavens round N. Pole.","94":"The Princess of the Waters. The Rose of the Palace of the Floods. Rules another Quadrant","95":"The Princess of the Rushing Winds. The Lotus of the Palace of Air. Rules a 3rd Quadrant.","96":"The Princess of the Echoing Hills. The Lotus of the Palace of the Earth. Rules a 4th Quadrant of the Heavens about Kether.","97":"Prithivi","98":"Yellow Square","99":"rūpa","100":"Corporeality","101":"Solid structures, tissues","102":"Sorrow is a condition of existence","103":"Excreting","104":"Matter","254":"ת","255":"400","256":"Earth","262":"Excretory Organs/Skeleton","263":"The Dweller of the Threshold, Gnomes"}},{"key":"31 bis","type":"bis","hebrew":"שין","name":"Shin","translation":"","letter":"ש","symbol":"☸","symbolMeaning":"Spirit","position":"","conn":null,"mysticNumber":"","tarot":"All 22 Trumps","tarotTrump":"","tarotNum":"","yetzirah":"","godName":"יהשוה אהיה : אגלא","scales":{"king":{"desc":"White, merging Grey","hex":"#EEEEEE"},"queen":{"desc":"Deep purble (near black)","hex":"#111111"},"emperor":{"desc":"","hex":"#8B7355"},"empress":{"desc":"White, red, yellow, blue, black (the latter outside)","hex":"#FFFFFF"}},"fields":{"1":"31 bis","2":"שין","3":"Shin","6":"יהשוה אהיה : אגלא","7":"את","8":"Ath","9":"☸","10":"Spirit","19":"All 22 Trumps","20":"White, merging Grey","21":"#EEEEEE","22":"Deep purble (near black)","23":"#111111","26":"White, red, yellow, blue, black (the latter outside)","27":"#FFFFFF","28":"Asar","31":"[[Akasa]]","32":"Breathing","33":"Vision of the Higher Self, Prana-yama","36":"Ikarus","37":"[Liber] [[Bacchus]]","38":"The Holy Ghost","40":"Sphinx (if sworded and crowned)","41":"Almond in Flower","42":"Black Diamond","43":"[[The Winged Egg]]","45":"[[No attribution possible]]","46":"Stramonium","47":"Carbon","48":"Invisibility, Transformations, Vision of the Genius","65":"Death/Full insanity","66":"ש","67":"Spirit, Hearing","88":"יחידה","89":"Yechidah","92":"Topmost Point","93":"The Root of the Powers of Fire (Ace)","94":"The Root of the Powers of Water.","95":"The Root of the Powers of Air","96":"The Root of the Powers of Water.","97":"Akasa","98":"Black Egg","99":"viññānam","100":"Consciousness","101":"Semen, Marrow","103":"Generating","104":"Magick","254":"ש","255":"300","256":"Spirit","262":"Organs of Intelligence","263":"[Socratic Genius]"}}]};
+
+    // -----------------------------------------------------------------------
+    // Tree of Life Geometry (Golden Dawn / Liber 777 canonical layout)
+    // -----------------------------------------------------------------------
+    const SEFIROT_POS = {
+      1:  { x: 250, y: 122, pillar: 'Middle', labelPos: 'top' },    // Kether
+      2:  { x: 402, y: 212, pillar: 'Right',  labelPos: 'right' },  // Chokmah
+      3:  { x: 98,  y: 212, pillar: 'Left',   labelPos: 'left' },   // Binah
+      4:  { x: 402, y: 368, pillar: 'Right',  labelPos: 'right' },  // Chesed
+      5:  { x: 98,  y: 368, pillar: 'Left',   labelPos: 'left' },   // Geburah
+      6:  { x: 250, y: 458, pillar: 'Middle', labelPos: 'bottom' }, // Tiphareth
+      7:  { x: 402, y: 598, pillar: 'Right',  labelPos: 'right' },  // Netzach
+      8:  { x: 98,  y: 598, pillar: 'Left',   labelPos: 'left' },   // Hod
+      9:  { x: 250, y: 688, pillar: 'Middle', labelPos: 'bottom' }, // Yesod
+      10: { x: 250, y: 825, pillar: 'Middle', labelPos: 'bottom' }  // Malkuth
+    };
+
+    // Mathematically verified non-overlapping medallion parameter t along each path segment
+    const PATH_BADGE_T = {
+      '11': 0.48,
+      '12': 0.48,
+      '13': 0.49,
+      '14': 0.33, // right of center (clears Path 13 at t=0.50)
+      '15': 0.36, // upper clear span above Path 19 crossing
+      '16': 0.50,
+      '17': 0.36, // upper clear span above Path 19 crossing
+      '18': 0.50,
+      '19': 0.79, // left open span between Geburah (5) and Path 17 crossing
+      '20': 0.49,
+      '21': 0.50,
+      '22': 0.49,
+      '23': 0.50,
+      '24': 0.49,
+      '25': 0.34, // upper open span above Path 27 crossing
+      '26': 0.49,
+      '27': 0.33, // right of center (clears Path 25 at t=0.50)
+      '28': 0.54,
+      '29': 0.48,
+      '30': 0.54,
+      '31': 0.48,
+      '32': 0.50
+    };
+
+    const SCALE_META = {
+      queen:   { label: 'Queen Scale',   world: 'Briah · World of Creation',   desc: 'Queen Scale (Briah)' },
+      king:    { label: 'King Scale',    world: 'Atziluth · Archetypal World', desc: 'King Scale (Atziluth)' },
+      emperor: { label: 'Emperor Scale', world: 'Yetzirah · Formative World',  desc: 'Emperor Scale (Yetzirah)' },
+      empress: { label: 'Empress Scale', world: 'Assiah · Material World',     desc: 'Empress Scale (Assiah)' }
+    };
+
+    const CATEGORIES = [
+      { id: 'core',          label: 'Core & Colors' },
+      { id: 'qabalah',       label: 'Qabalah & Angels' },
+      { id: 'tarot_astro',   label: 'Tarot & Astrology' },
+      { id: 'pantheons',     label: 'Pantheons & Myth' },
+      { id: 'magick_nature', label: 'Magick & Nature' },
+      { id: 'goetia_decans', label: 'Goetia & Decans' },
+      { id: 'alphabets',     label: 'Alphabets & Numbers' },
+      { id: 'all',           label: 'All Columns' }
+    ];
+
+    // -----------------------------------------------------------------------
+    // State
+    // -----------------------------------------------------------------------
+    const state = {
+      selectedKey: '6',     // Start on Tiphareth (the harmonizing center of the Tree)
+      hoveredKey: null,
+      colorScale: 'queen',
+      labelMode: 'letter',  // 'letter' | 'key' | 'symbol'
+      showSword: false,
+      showWorlds: false,
+      activeCat: 'core',
+      nodeFilter: '',
+      globalQuery: '',
+      searchMatchKeys: new Set()
+    };
+
+    // Fast lookup maps
+    const nodeByKey = new Map();
+    const colById = new Map();
+    const keyOrder = [];
+
+    // -----------------------------------------------------------------------
+    // Utility Helpers
+    // -----------------------------------------------------------------------
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function hexToRgb(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');
+      if (!m) return { r: 140, g: 140, b: 140 };
+      return { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) };
+    }
+
+    function getContrastText(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      // Relative WCAG luminance
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return lum > 0.54 ? '#141414' : '#F8F8F8';
+    }
+
+    function isDarkHex(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.25;
+    }
+
+    function isVeryLightHex(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.85;
+    }
+
+    function isMostlyHebrew(text) {
+      if (!text) return false;
+      const heb = (text.match(/[\u0590-\u05FF]/g) || []).length;
+      const lat = (text.match(/[A-Za-z]/g) || []).length;
+      return heb > 0 && heb >= lat;
+    }
+
+    function getNodeHex(node, scale = state.colorScale) {
+      if (!node || !node.scales) return '#C5A059';
+      return (node.scales[scale] && node.scales[scale].hex) || '#C5A059';
+    }
+
+    function getConnectedKeys(key) {
+      const node = nodeByKey.get(key);
+      if (!node) return new Set();
+      const set = new Set([key]);
+      if (node.type === 'sefirah') {
+        const sNum = Number(key);
+        for (const n of LIBER_777.nodes) {
+          if (n.conn && (n.conn[0] === sNum || n.conn[1] === sNum)) {
+            set.add(n.key);
+            set.add(String(n.conn[0]));
+            set.add(String(n.conn[1]));
+          }
+        }
+        if (key === '1') set.add('0');
+        if (key === '10') { set.add('31 bis'); set.add('32 bis'); }
+      } else if (node.type === 'path' && node.conn) {
+        set.add(String(node.conn[0]));
+        set.add(String(node.conn[1]));
+      } else if (key === '0') {
+        set.add('1');
+      } else if (key === '31 bis') {
+        set.add('31'); set.add('10');
+      } else if (key === '32 bis') {
+        set.add('32'); set.add('10');
+      }
+      return set;
+    }
+
+    function getNodeDisplayTitle(node) {
+      if (node.key === '0') return 'Ain · Ain Soph · Ain Soph Aur';
+      if (node.key === '31 bis') return 'Shin (Spirit)';
+      if (node.key === '32 bis') return 'Tav (Earth)';
+      return node.name || `Key ${node.key}`;
+    }
+
+    function getNodeDisplayTranslation(node) {
+      if (node.key === '0') return 'Nothing · No Limit · Limitless Light';
+      if (node.key === '31 bis') return 'Element of Spirit (All 22 Trumps)';
+      if (node.key === '32 bis') return 'Element of Earth (Material Plane)';
+      return node.translation || '';
+    }
+
+    function getNodeTypeBadge(node) {
+      if (node.type === 'sefirah') return `Sefirah · Key ${node.key}`;
+      if (node.type === 'path') {
+        const a = nodeByKey.get(String(node.conn[0]));
+        const b = nodeByKey.get(String(node.conn[1]));
+        return `Path ${node.key} · ${a ? a.name : node.conn[0]} ↔ ${b ? b.name : node.conn[1]}`;
+      }
+      if (node.type === 'veil') return 'Key 0 · Three Veils of Negative Existence';
+      return `Key ${node.key} · Elemental Attribution`;
+    }
+
+    // -----------------------------------------------------------------------
+    // SVG Tree Renderer
+    // -----------------------------------------------------------------------
+    function renderTreeSVG() {
+      const svg = document.getElementById('tree-svg');
+      const activeHover = state.hoveredKey;
+      const connectedHover = activeHover ? getConnectedKeys(activeHover) : null;
+      const hasSearch = state.searchMatchKeys.size > 0;
+
+      const parts = [];
+
+      // Defs: subtle radial gloss for orbs & clip paths
+      parts.push(`
+        <defs>
+          <radialGradient id="orb-sheen" cx="35%" cy="30%" r="68%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+            <stop offset="55%" stop-color="#ffffff" stop-opacity="0.04"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0.22"/>
+          </radialGradient>
+          <linearGradient id="flash-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#F5D76E"/>
+            <stop offset="50%" stop-color="#E5A93C"/>
+            <stop offset="100%" stop-color="#D97706"/>
+          </linearGradient>
+        </defs>
+      `);
+
+      // Optional Four Worlds backdrop strata
+      if (state.showWorlds) {
+        const worlds = [
+          { y: 78,  h: 162, name: 'ATZILUTH',  sub: 'Archetypal · Fire',  op: '0.07' },
+          { y: 244, h: 158, name: 'BRIAH',     sub: 'Creative · Water',   op: '0.05' },
+          { y: 406, h: 318, name: 'YETZIRAH',  sub: 'Formative · Air',    op: '0.07' },
+          { y: 728, h: 150, name: 'ASSIAH',    sub: 'Material · Earth',   op: '0.05' }
+        ];
+        parts.push('<g id="layer-worlds" pointer-events="none">');
+        for (const w of worlds) {
+          parts.push(`
+            <rect x="-20" y="${w.y}" width="540" height="${w.h}" rx="12"
+              fill="currentColor" fill-opacity="${w.op}"
+              stroke="var(--border)" stroke-opacity="0.55" stroke-dasharray="3 4"/>
+            <text x="-8" y="${w.y + 18}" font-size="12" font-weight="600" letter-spacing="1.4"
+              fill="var(--muted-foreground)" opacity="0.72">${w.name}</text>
+            <text x="-8" y="${w.y + 32}" font-size="12"
+              fill="var(--muted-foreground)" opacity="0.52">${w.sub}</text>
+          `);
+        }
+        parts.push('</g>');
+      }
+
+      // Subtle Architectural Pillars Guides & Headers
+      parts.push(`
+        <g id="layer-pillars" pointer-events="none">
+          <line x1="98"  y1="175" x2="98"  y2="635" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 5" opacity="0.55"/>
+          <line x1="250" y1="88"  x2="250" y2="858" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 5" opacity="0.55"/>
+          <line x1="402" y1="175" x2="402" y2="635" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 5" opacity="0.55"/>
+          <text x="98"  y="168" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" opacity="0.68" class="font-serif-display">Severity</text>
+          <text x="402" y="168" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" opacity="0.68" class="font-serif-display">Mercy</text>
+        </g>
+      `);
+
+      // Key 0: Three Veils of Negative Existence (Concentric Celestial Arcs above Kether)
+      const veilSelected = state.selectedKey === '0';
+      const veilMatch = hasSearch && state.searchMatchKeys.has('0');
+      const veilDim = (connectedHover && !connectedHover.has('0')) || (hasSearch && !veilMatch && !veilSelected);
+      parts.push(`
+        <g class="tree-veil ${veilSelected ? 'is-selected' : ''} ${veilDim ? 'tree-dimmed' : ''} ${veilMatch ? 'tree-search-match' : ''}"
+           data-key="0" role="button" tabindex="0" aria-label="Key 0: Ain, Ain Soph, Ain Soph Aur">
+          <path d="M 118 76 A 168 120 0 0 1 382 76" fill="none" stroke="transparent" stroke-width="26"/>
+          <path class="veil-arc" d="M 122 62 A 185 110 0 0 1 378 62" fill="none"
+            stroke="${veilSelected ? 'var(--primary)' : 'var(--muted-foreground)'}"
+            stroke-width="${veilSelected ? 2.2 : 1.15}" stroke-opacity="${veilSelected ? 0.95 : 0.45}" stroke-dasharray="4 4"/>
+          <path class="veil-arc" d="M 150 74 A 145 88 0 0 1 350 74" fill="none"
+            stroke="${veilSelected ? 'var(--primary)' : 'var(--muted-foreground)'}"
+            stroke-width="${veilSelected ? 2 : 1.15}" stroke-opacity="${veilSelected ? 0.9 : 0.52}" stroke-dasharray="6 3"/>
+          <path class="veil-arc" d="M 180 86 A 105 64 0 0 1 320 86" fill="none"
+            stroke="${veilSelected ? 'var(--primary)' : 'var(--muted-foreground)'}"
+            stroke-width="${veilSelected ? 2 : 1.2}" stroke-opacity="${veilSelected ? 0.95 : 0.62}"/>
+          <text x="250" y="25" text-anchor="middle" font-size="12" letter-spacing="1.2"
+            fill="${veilSelected ? 'var(--primary)' : 'var(--muted-foreground)'}" class="font-serif-display">
+            AIN · AIN SOPH · AIN SOPH AUR
+          </text>
+          <text x="250" y="42" text-anchor="middle" font-size="12"
+            fill="${veilSelected ? 'var(--primary)' : 'var(--muted-foreground)'}" opacity="0.72" class="font-hebrew">
+            אין · אין סוף · אין סוף אור
+          </text>
+        </g>
+      `);
+
+      // Layer 1A: All 22 Path Beams (drawn beneath Lightning Flash & medallions)
+      const pathNodes = LIBER_777.nodes.filter(n => n.type === 'path' && n.conn);
+      const sortedPaths = [...pathNodes].sort((a, b) => {
+        const aPrio = (a.key === state.selectedKey ? 2 : 0) + (a.key === state.hoveredKey ? 1 : 0);
+        const bPrio = (b.key === state.selectedKey ? 2 : 0) + (b.key === state.hoveredKey ? 1 : 0);
+        return aPrio - bPrio;
+      });
+
+      const beamParts = [];
+      const medallionParts = [];
+
+      for (const node of sortedPaths) {
+        const p1 = SEFIROT_POS[node.conn[0]];
+        const p2 = SEFIROT_POS[node.conn[1]];
+        const t = PATH_BADGE_T[node.key] ?? 0.5;
+        const bx = p1.x + t * (p2.x - p1.x);
+        const by = p1.y + t * (p2.y - p1.y);
+
+        const hex = getNodeHex(node);
+        const fg = getContrastText(hex);
+        const isSel = state.selectedKey === node.key;
+        const isHov = state.hoveredKey === node.key;
+        const isMatch = hasSearch && state.searchMatchKeys.has(node.key);
+        const isDim = (connectedHover && !connectedHover.has(node.key)) || (hasSearch && !isMatch && !isSel);
+
+        let badgeText = node.letter || node.key;
+        let badgeClass = 'font-hebrew';
+        let badgeSize = '15';
+        if (state.labelMode === 'key') {
+          badgeText = node.key;
+          badgeClass = '';
+          badgeSize = '12';
+        } else if (state.labelMode === 'symbol') {
+          badgeText = node.symbol || node.letter || node.key;
+          badgeClass = '';
+          badgeSize = '13';
+        }
+
+        const outlineColor = isSel ? 'var(--primary)' : (isVeryLightHex(hex) ? 'var(--muted-foreground)' : 'var(--border)');
+        const bandStrokeW = isSel ? 11.5 : (isHov ? 10 : 7.5);
+        const casingStrokeW = bandStrokeW + (isSel ? 5.5 : 3.2);
+        const cls = `tree-path-group ${isSel ? 'is-selected' : ''} ${isHov ? 'is-hovered' : ''} ${isDim ? 'tree-dimmed' : ''} ${isMatch ? 'tree-search-match' : ''}`;
+
+        beamParts.push(`
+          <g class="${cls}" data-key="${node.key}" role="button" tabindex="0"
+             aria-label="Path ${node.key}: ${escHtml(node.name)} (${escHtml(node.translation)})">
+            <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="transparent" stroke-width="22" stroke-linecap="round"/>
+            <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
+              stroke="${outlineColor}" stroke-width="${casingStrokeW}" stroke-opacity="${isSel ? 0.95 : 0.72}" stroke-linecap="round"/>
+            <line class="tree-path-band" x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
+              stroke="${hex}" stroke-width="${bandStrokeW}" stroke-linecap="round"/>
+          </g>
+        `);
+
+        medallionParts.push(`
+          <g class="${cls}" data-key="${node.key}" aria-hidden="true">
+            <g class="tree-path-medallion">
+              ${isMatch ? `<circle class="search-pulse" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="17.5" fill="none" stroke="var(--primary)" stroke-width="2"/>` : ''}
+              <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="13.2"
+                fill="${hex}"
+                stroke="${isSel ? 'var(--primary)' : (isVeryLightHex(hex) ? 'var(--foreground)' : 'var(--card)')}"
+                stroke-width="${isSel ? 2.6 : 1.7}"/>
+              <text x="${bx.toFixed(1)}" y="${(by + 0.8).toFixed(1)}"
+                text-anchor="middle" dominant-baseline="central"
+                font-size="${badgeSize}" font-weight="600"
+                fill="${fg}" class="${badgeClass}">${escHtml(badgeText)}</text>
+            </g>
+          </g>
+        `);
+      }
+
+      parts.push('<g id="layer-path-beams">', ...beamParts, '</g>');
+
+      // Optional Lightning Flash Overlay (1 -> 2 -> ... -> 10) layered cleanly beneath medallions & Sefirot
+      if (state.showSword) {
+        const pts = [1,2,3,4,5,6,7,8,9,10].map(i => `${SEFIROT_POS[i].x},${SEFIROT_POS[i].y}`).join(' ');
+        parts.push(`
+          <g id="layer-sword" pointer-events="none">
+            <polyline points="${pts}" fill="none" stroke="var(--card)" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.72"/>
+            <polyline points="${pts}" fill="none" stroke="url(#flash-grad)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 4"/>
+          </g>
+        `);
+      }
+
+      // Layer 1B: All 22 Path Medallions (always crisp above path crossings & Lightning Flash)
+      parts.push('<g id="layer-path-medallions">', ...medallionParts, '</g>');
+
+      // Layer 2: 31 bis (Shin · Spirit) & 32 bis (Tav · Earth) flanking Malkuth
+      const bisMeta = [
+        { key: '31 bis', cx: 108, cy: 825, short: 'Spirit', linkTo: 10 },
+        { key: '32 bis', cx: 392, cy: 825, short: 'Earth',  linkTo: 10 }
+      ];
+      parts.push('<g id="layer-bis">');
+      for (const bm of bisMeta) {
+        const node = nodeByKey.get(bm.key);
+        if (!node) continue;
+        const hex = getNodeHex(node);
+        const fg = getContrastText(hex);
+        const isSel = state.selectedKey === node.key;
+        const isMatch = hasSearch && state.searchMatchKeys.has(node.key);
+        const isDim = (connectedHover && !connectedHover.has(node.key)) || (hasSearch && !isMatch && !isSel);
+        const mPos = SEFIROT_POS[10];
+        parts.push(`
+          <g class="tree-bis ${isSel ? 'is-selected' : ''} ${isDim ? 'tree-dimmed' : ''} ${isMatch ? 'tree-search-match' : ''}"
+             data-key="${node.key}" role="button" tabindex="0"
+             aria-label="Key ${node.key}: ${bm.short}">
+            <line x1="${bm.cx}" y1="${bm.cy}" x2="${mPos.x}" y2="${mPos.y}"
+              stroke="var(--border)" stroke-width="1.3" stroke-dasharray="3 4" opacity="0.7"/>
+            ${isMatch ? `<circle class="search-pulse" cx="${bm.cx}" cy="${bm.cy}" r="25" fill="none" stroke="var(--primary)" stroke-width="2"/>` : ''}
+            ${isSel ? `<circle cx="${bm.cx}" cy="${bm.cy}" r="24" fill="none" stroke="var(--primary)" stroke-width="2.2"/>` : ''}
+            <circle cx="${bm.cx}" cy="${bm.cy}" r="19" fill="${hex}"
+              stroke="${isSel ? 'var(--primary)' : (isVeryLightHex(hex) ? 'var(--foreground)' : 'var(--border)')}" stroke-width="1.6"/>
+            <circle cx="${bm.cx}" cy="${bm.cy}" r="19" fill="url(#orb-sheen)" pointer-events="none"/>
+            <text x="${bm.cx}" y="${bm.cy + 1}" text-anchor="middle" dominant-baseline="central"
+              font-size="14" font-weight="600" fill="${fg}" class="font-hebrew">
+              ${state.labelMode === 'symbol' ? escHtml(node.symbol || node.letter) : escHtml(node.letter)}
+            </text>
+            <text x="${bm.cx}" y="${bm.cy + 33}" text-anchor="middle" font-size="12" font-weight="600"
+              fill="${isSel ? 'var(--primary)' : 'var(--foreground)'}" class="svg-label-halo font-serif-display">
+              ${escHtml(bm.key)} · ${bm.short}
+            </text>
+          </g>
+        `);
+      }
+      parts.push('</g>');
+
+      // Layer 3: All 10 Sefirot Orbs
+      parts.push('<g id="layer-sefirot">');
+      const sefNodes = LIBER_777.nodes.filter(n => n.type === 'sefirah');
+      for (const node of sefNodes) {
+        const pos = SEFIROT_POS[Number(node.key)];
+        if (!pos) continue;
+        const hex = getNodeHex(node);
+        const fg = getContrastText(hex);
+        const isSel = state.selectedKey === node.key;
+        const isMatch = hasSearch && state.searchMatchKeys.has(node.key);
+        const isDim = (connectedHover && !connectedHover.has(node.key)) || (hasSearch && !isMatch && !isSel);
+
+        const r = 29;
+        // Position the English transliteration label cleanly outside the orb
+        let lx = pos.x, ly = pos.y + r + 15, anchor = 'middle';
+        if (pos.labelPos === 'top') {
+          lx = pos.x; ly = pos.y - r - 8; anchor = 'middle';
+        } else if (pos.labelPos === 'right') {
+          lx = pos.x + r + 8; ly = pos.y - 3; anchor = 'start';
+        } else if (pos.labelPos === 'left') {
+          lx = pos.x - r - 8; ly = pos.y - 3; anchor = 'end';
+        } else if (pos.labelPos === 'bottom') {
+          lx = pos.x; ly = pos.y + r + 16; anchor = 'middle';
+        }
+
+        // For right/left labels, also show subtle English translation underneath
+        const showSideSub = (pos.labelPos === 'left' || pos.labelPos === 'right');
+
+        const ringStroke = isSel
+          ? 'var(--primary)'
+          : (isVeryLightHex(hex) ? 'var(--muted-foreground)' : (isDarkHex(hex) ? 'var(--muted-foreground)' : 'var(--card)'));
+
+        parts.push(`
+          <g class="tree-node ${isSel ? 'is-selected' : ''} ${isDim ? 'tree-dimmed' : ''} ${isMatch ? 'tree-search-match' : ''}"
+             data-key="${node.key}" role="button" tabindex="0"
+             aria-label="Sefirah ${node.key}: ${escHtml(node.name)} (${escHtml(node.translation)})">
+            <g class="tree-sefirah-orb">
+              ${isMatch ? `<circle class="search-pulse" cx="${pos.x}" cy="${pos.y}" r="${r + 8}" fill="none" stroke="var(--primary)" stroke-width="2.4"/>` : ''}
+              ${isSel ? `<circle cx="${pos.x}" cy="${pos.y}" r="${r + 6.5}" fill="none" stroke="var(--primary)" stroke-width="2.5"/>` : ''}
+              <!-- Crisp outer backing ring -->
+              <circle cx="${pos.x}" cy="${pos.y}" r="${r + 1.5}" fill="var(--card)"/>
+              <!-- Main Sefirah color orb -->
+              <circle cx="${pos.x}" cy="${pos.y}" r="${r}" fill="${hex}" stroke="${ringStroke}" stroke-width="${isSel ? 2.4 : 1.6}"/>
+              <!-- Dimensional radial sheen -->
+              <circle cx="${pos.x}" cy="${pos.y}" r="${r}" fill="url(#orb-sheen)" pointer-events="none"/>
+              <!-- Delicate inner concentric hairline -->
+              <circle cx="${pos.x}" cy="${pos.y}" r="${r - 4.5}" fill="none" stroke="${fg}" stroke-opacity="0.22" stroke-width="0.9" pointer-events="none"/>
+              <!-- Key Numeral -->
+              <text x="${pos.x}" y="${pos.y - 9}" text-anchor="middle" dominant-baseline="central"
+                font-size="12" font-weight="700" fill="${fg}" opacity="0.88">${escHtml(node.key)}</text>
+              <!-- Hebrew Name inside Orb -->
+              <text x="${pos.x}" y="${pos.y + 8}" text-anchor="middle" dominant-baseline="central"
+                font-size="14" font-weight="600" fill="${fg}" class="font-hebrew">${escHtml(node.hebrew)}</text>
+            </g>
+
+            <!-- External Sefirah Name Label -->
+            <text x="${lx}" y="${ly}" text-anchor="${anchor}"
+              font-size="13" font-weight="${isSel ? '700' : '600'}"
+              fill="${isSel ? 'var(--primary)' : 'var(--foreground)'}"
+              class="svg-label-halo font-serif-display">${escHtml(node.name)}</text>
+            ${showSideSub ? `
+              <text x="${lx}" y="${ly + 14}" text-anchor="${anchor}"
+                font-size="12" fill="var(--muted-foreground)" class="svg-label-halo">${escHtml(node.translation)}</text>
+            ` : ''}
+          </g>
+        `);
+      }
+      parts.push('</g>');
+
+      svg.innerHTML = parts.join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // Inspector Rendering (Right Pane)
+    // -----------------------------------------------------------------------
+    function getPopulatedFieldsForNode(node) {
+      const list = [];
+      for (const col of LIBER_777.columns) {
+        const val = node.fields[String(col.id)];
+        if (val !== undefined && val !== '') {
+          list.push({ col, val });
+        }
+      }
+      return list;
+    }
+
+    function renderInspector() {
+      const node = nodeByKey.get(state.selectedKey);
+      if (!node) return;
+
+      const idx = keyOrder.indexOf(node.key);
+      const prevKey = keyOrder[(idx - 1 + keyOrder.length) % keyOrder.length];
+      const nextKey = keyOrder[(idx + 1) % keyOrder.length];
+
+      // Update mobile back bar title
+      const mobTitle = document.getElementById('mobile-back-title');
+      if (mobTitle) mobTitle.textContent = `${node.key} · ${getNodeDisplayTitle(node)}`;
+
+      // 1. HERO HEADER
+      const heroEl = document.getElementById('inspector-hero');
+      const activeHex = getNodeHex(node);
+      const activeFg = getContrastText(activeHex);
+      const scaleCards = ['queen', 'king', 'emperor', 'empress'].map(sk => {
+        const sc = node.scales[sk];
+        const isCurrent = state.colorScale === sk;
+        const swHex = sc.hex || '#888888';
+        return `
+          <button
+            type="button"
+            data-pick-scale="${sk}"
+            class="text-left p-2 rounded-lg border transition-colors flex items-start gap-2.5 min-w-0 ${
+              isCurrent
+                ? 'border-[var(--primary)] bg-[var(--content)]'
+                : 'border-[var(--card-border)] bg-[var(--content)]/40 hover:bg-[var(--content)]'
+            }"
+            title="Switch Tree graphic to ${SCALE_META[sk].label}"
+          >
+            <span class="w-5 h-5 rounded-md border border-[var(--border)] shrink-0 mt-0.5 shadow-inner"
+                  style="background-color: ${escHtml(swHex)};"></span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-xs font-semibold leading-tight text-[var(--foreground)]">${SCALE_META[sk].label.replace(' Scale', '')}</span>
+              <span class="block text-xs text-[var(--muted-foreground)] leading-snug break-words mt-0.5">${escHtml(sc.desc || '—')}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      const summaryTarot = node.tarotTrump
+        ? `${node.tarot}${node.tarot && node.tarotTrump ? ' — ' : ''}${node.tarotTrump}`
+        : (node.tarot || '—');
+
+      const summaryHeaven = node.type === 'sefirah'
+        ? (node.fields['9'] || node.fields['8'] || '—')
+        : `${node.symbol ? node.symbol + ' ' : ''}${node.symbolMeaning || node.fields['8'] || '—'}`;
+
+      const summaryYetzirah = node.yetzirah || node.fields['5'] || '—';
+      const summaryGod = node.godName || node.fields['116'] || '—';
+
+      heroEl.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3.5 min-w-0">
+            <!-- Key Emblem -->
+            <div class="w-14 h-14 rounded-xl border border-[var(--border)] flex flex-col items-center justify-center shrink-0 shadow-sm"
+                 style="background-color: ${escHtml(activeHex)}; color: ${escHtml(activeFg)};">
+              <span class="text-xs font-bold leading-none opacity-85 tabular-nums">${escHtml(node.key)}</span>
+              <span class="text-xl font-hebrew font-semibold leading-tight mt-0.5">${escHtml(node.letter || node.symbol || '✦')}</span>
+            </div>
+
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">${escHtml(getNodeTypeBadge(node))}</span>
+                ${node.mysticNumber ? `<span class="text-xs text-[var(--muted-foreground)]">· Mystic # <strong class="text-[var(--foreground)] tabular-nums">${escHtml(node.mysticNumber)}</strong></span>` : ''}
+              </div>
+              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                <h2 class="font-serif-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)] leading-tight">
+                  ${escHtml(getNodeDisplayTitle(node))}
+                </h2>
+                ${node.hebrew ? `<span class="font-hebrew text-lg sm:text-xl text-[var(--muted-foreground)]" dir="rtl">${escHtml(node.hebrew.replace(/\n/g, ' · '))}</span>` : ''}
+              </div>
+              ${getNodeDisplayTranslation(node) ? `
+                <p class="text-sm text-[var(--muted-foreground)] italic font-serif-display mt-0.5">
+                  “${escHtml(getNodeDisplayTranslation(node))}”
+                </p>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Prev / Next Key Stepper -->
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-nav-key="${escHtml(prevKey)}"
+              class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] flex items-center justify-center text-sm transition-colors"
+              title="Previous Key (${escHtml(prevKey)})" aria-label="Previous key">‹</button>
+            <button type="button" data-nav-key="${escHtml(nextKey)}"
+              class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] flex items-center justify-center text-sm transition-colors"
+              title="Next Key (${escHtml(nextKey)})" aria-label="Next key">›</button>
+          </div>
+        </div>
+
+        <!-- Essential Quick-Reference Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-2.5 rounded-lg bg-[var(--content)]/60 border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)] font-medium mb-0.5">Tarot Attribution</div>
+            <div class="text-[var(--foreground)] font-medium leading-snug">${escHtml(summaryTarot)}</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--content)]/60 border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)] font-medium mb-0.5">Sphere / Attribution</div>
+            <div class="text-[var(--foreground)] font-medium leading-snug">${escHtml(summaryHeaven)}</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--content)]/60 border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)] font-medium mb-0.5">Sefer Yetzirah Intelligence</div>
+            <div class="text-[var(--foreground)] leading-snug">${escHtml(summaryYetzirah)}</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--content)]/60 border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)] font-medium mb-0.5">God Name in Assiah</div>
+            <div class="text-[var(--foreground)] font-hebrew text-sm leading-snug text-left">
+              <span dir="auto" class="inline-block">${escHtml(summaryGod)}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Four Color Scales Interactive Strip -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">Four Color Scales (click any scale to recolor Tree)</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${scaleCards}
+          </div>
+        </div>
+      `;
+
+      // 2. TREE CONNECTIONS BAR
+      const connEl = document.getElementById('inspector-connections');
+      const connButtons = [];
+      let connHeading = '';
+
+      if (node.type === 'sefirah') {
+        connHeading = 'Connected Paths';
+        const sNum = Number(node.key);
+        const incident = LIBER_777.nodes.filter(n => n.conn && (n.conn[0] === sNum || n.conn[1] === sNum));
+        for (const p of incident) {
+          const otherNum = p.conn[0] === sNum ? p.conn[1] : p.conn[0];
+          const otherSef = nodeByKey.get(String(otherNum));
+          const pHex = getNodeHex(p);
+          connButtons.push(`
+            <button type="button" data-nav-key="${escHtml(p.key)}"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition-colors">
+              <span class="w-2.5 h-2.5 rounded-full border border-[var(--border)] shrink-0" style="background:${escHtml(pHex)}"></span>
+              <span class="font-semibold tabular-nums">${escHtml(p.key)}</span>
+              <span class="font-hebrew">${escHtml(p.letter)}</span>
+              <span class="text-[var(--muted-foreground)]">→ ${escHtml(otherSef ? otherSef.name : otherNum)}</span>
+            </button>
+          `);
+        }
+      } else if (node.type === 'path' && node.conn) {
+        connHeading = 'Connects Sefirot';
+        for (const sId of node.conn) {
+          const s = nodeByKey.get(String(sId));
+          if (!s) continue;
+          const sHex = getNodeHex(s);
+          connButtons.push(`
+            <button type="button" data-nav-key="${escHtml(s.key)}"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition-colors">
+              <span class="w-2.5 h-2.5 rounded-full border border-[var(--border)] shrink-0" style="background:${escHtml(sHex)}"></span>
+              <span class="font-semibold tabular-nums">${escHtml(s.key)}</span>
+              <span>${escHtml(s.name)}</span>
+              <span class="text-[var(--muted-foreground)]">(${escHtml(s.translation)})</span>
+            </button>
+          `);
+        }
+      } else if (node.key === '0') {
+        connHeading = 'Emanates Into';
+        const k = nodeByKey.get('1');
+        connButtons.push(`
+          <button type="button" data-nav-key="1"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition-colors">
+            <span class="font-semibold">1</span><span>${escHtml(k.name)} (${escHtml(k.translation)})</span>
+          </button>
+        `);
+      } else {
+        connHeading = 'Related Keys';
+        const relKeys = node.key === '31 bis' ? ['31', '10'] : ['32', '10'];
+        for (const rk of relKeys) {
+          const rn = nodeByKey.get(rk);
+          if (!rn) continue;
+          connButtons.push(`
+            <button type="button" data-nav-key="${escHtml(rn.key)}"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition-colors">
+              <span class="font-semibold tabular-nums">${escHtml(rn.key)}</span><span>${escHtml(rn.name)}</span>
+            </button>
+          `);
+        }
+      }
+
+      connEl.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-[var(--muted-foreground)] shrink-0">${connHeading}:</span>
+          <div class="flex flex-wrap items-center gap-1.5">${connButtons.join('')}</div>
+        </div>
+      `;
+
+      // 3. CATEGORY TABS + FILTERED CORRESPONDENCES LIST
+      renderCorrespondences(node);
+    }
+
+    function renderCorrespondences(node) {
+      const allPopulated = getPopulatedFieldsForNode(node);
+
+      // Count populated fields per category
+      const counts = { all: allPopulated.length };
+      for (const c of CATEGORIES) {
+        if (c.id !== 'all') counts[c.id] = 0;
+      }
+      for (const item of allPopulated) {
+        counts[item.col.cat] = (counts[item.col.cat] || 0) + 1;
+      }
+
+      // If current active category has 0 items for this node, fall back to 'core' or 'all'
+      if (state.activeCat !== 'all' && !counts[state.activeCat]) {
+        state.activeCat = counts.core ? 'core' : 'all';
+      }
+
+      // Render Category Tabs
+      const tabsEl = document.getElementById('category-tabs');
+      tabsEl.innerHTML = CATEGORIES.map(c => {
+        const cnt = counts[c.id] || 0;
+        if (cnt === 0 && c.id !== 'all') return '';
+        const selected = state.activeCat === c.id;
+        return `
+          <button
+            type="button"
+            role="tab"
+            data-cat="${c.id}"
+            aria-selected="${selected}"
+            class="cat-tab px-2.5 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--content)]/60 text-[var(--foreground)] hover:bg-[var(--content)] transition-colors inline-flex items-center gap-1.5"
+          >
+            <span>${escHtml(c.label)}</span>
+            <span class="text-xs opacity-75 tabular-nums">${cnt}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Filter fields
+      const q = state.nodeFilter.trim().toLowerCase();
+      let filtered = allPopulated;
+      if (!q && state.activeCat !== 'all') {
+        filtered = allPopulated.filter(item => item.col.cat === state.activeCat);
+      } else if (q) {
+        // When typing in the node filter, search across ALL populated columns of this node!
+        filtered = allPopulated.filter(item =>
+          item.col.label.toLowerCase().includes(q) || item.val.toLowerCase().includes(q)
+        );
+      }
+
+      const countEl = document.getElementById('field-count-label');
+      countEl.textContent = q
+        ? `${filtered.length} matching of ${allPopulated.length} columns`
+        : `${filtered.length} of ${allPopulated.length} columns`;
+
+      const listEl = document.getElementById('correspondences-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-8 text-center text-xs text-[var(--muted-foreground)]">
+            No characteristics match “${escHtml(state.nodeFilter)}” for ${escHtml(getNodeDisplayTitle(node))}.
+          </div>
+        `;
+        return;
+      }
+
+      // Format each correspondence row cleanly
+      listEl.innerHTML = filtered.map(({ col, val }) => {
+        // Extract leading Roman numeral if present
+        const romanMatch = /^([IVXLCDM]+(?:-[IVXLCDM]+)?)\.\s*(.*)$/.exec(col.label);
+        const colCode = romanMatch ? romanMatch[1] : `#${col.id}`;
+        const colTitle = romanMatch ? romanMatch[2] : col.label;
+
+        const isHexCol = /\(HEX\)/i.test(col.label) || /^#[0-9A-Fa-f]{6}/.test(val);
+        const rtl = isMostlyHebrew(val);
+
+        let valueHtml = '';
+        if (isHexCol) {
+          const hexes = val.match(/#[0-9A-Fa-f]{6}/g) || [];
+          valueHtml = `
+            <div class="flex flex-wrap items-center gap-2">
+              ${hexes.map(h => `
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] text-xs font-mono">
+                  <span class="w-3.5 h-3.5 rounded-sm border border-[var(--border)]" style="background:${escHtml(h)}"></span>
+                  <span>${escHtml(h)}</span>
+                </span>
+              `).join('')}
+              ${hexes.length === 0 ? `<span>${escHtml(val)}</span>` : ''}
+            </div>
+          `;
+        } else {
+          const lines = val.split('\n').map(l => l.trim()).filter(Boolean);
+          if (lines.length > 1) {
+            valueHtml = `<div class="space-y-1 text-left ${rtl ? 'font-hebrew text-base' : ''}">${
+              lines.map(l => `<div class="leading-relaxed"><span ${rtl ? 'dir="rtl" class="inline-block"' : ''}>${highlightMatch(l, q)}</span></div>`).join('')
+            }</div>`;
+          } else {
+            valueHtml = `<div class="leading-relaxed break-words text-left ${rtl ? 'font-hebrew text-base' : ''}"><span ${rtl ? 'dir="rtl" class="inline-block"' : ''}>${highlightMatch(val, q)}</span></div>`;
+          }
+        }
+
+        return `
+          <div class="px-4 sm:px-5 py-3 grid grid-cols-1 sm:grid-cols-12 gap-1.5 sm:gap-4 hover:bg-[var(--content)]/45 transition-colors">
+            <div class="sm:col-span-5 flex items-baseline gap-2 min-w-0">
+              <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0 tabular-nums">${escHtml(colCode)}</span>
+              <span class="text-xs font-medium text-[var(--muted-foreground)] leading-snug">${highlightMatch(colTitle, q)}</span>
+            </div>
+            <div class="sm:col-span-7 text-sm text-[var(--foreground)] min-w-0">
+              ${valueHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function highlightMatch(text, query) {
+      const safe = escHtml(text);
+      if (!query) return safe;
+      const escapedQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      try {
+        return safe.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark class="bg-[var(--primary)]/25 text-[var(--foreground)] rounded px-0.5">$1</mark>');
+      } catch {
+        return safe;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // Global Search across ALL 35 Nodes x 263 Columns
+    // -----------------------------------------------------------------------
+    function runGlobalSearch(rawQuery) {
+      state.globalQuery = rawQuery;
+      const q = rawQuery.trim().toLowerCase();
+      const resultsEl = document.getElementById('global-search-results');
+      const clearBtn = document.getElementById('global-search-clear');
+      const bannerEl = document.getElementById('tree-search-banner');
+      const bannerText = document.getElementById('tree-search-banner-text');
+
+      clearBtn.classList.toggle('hidden', !q);
+      state.searchMatchKeys.clear();
+
+      if (!q || q.length < 2) {
+        resultsEl.classList.add('hidden');
+        bannerEl.classList.add('hidden');
+        renderTreeSVG();
+        return;
+      }
+
+      const matches = [];
+      for (const node of LIBER_777.nodes) {
+        let bestSnippet = null;
+        let matchCount = 0;
+
+        // Check primary name/translation first
+        const titleStr = `${node.key} ${node.name} ${node.hebrew} ${node.translation}`.toLowerCase();
+        if (titleStr.includes(q)) {
+          matchCount++;
+          bestSnippet = { col: 'Name / Key', val: `${getNodeDisplayTitle(node)} — ${getNodeDisplayTranslation(node)}` };
+        }
+
+        for (const col of LIBER_777.columns) {
+          const val = node.fields[String(col.id)];
+          if (!val) continue;
+          if (val.toLowerCase().includes(q) || col.label.toLowerCase().includes(q)) {
+            matchCount++;
+            if (!bestSnippet || bestSnippet.col === 'Name / Key') {
+              if (val.toLowerCase().includes(q)) {
+                bestSnippet = { col: col.label, val };
+              }
+            }
+          }
+        }
+
+        if (matchCount > 0) {
+          state.searchMatchKeys.add(node.key);
+          matches.push({ node, matchCount, bestSnippet });
+        }
+      }
+
+      // Update Tree highlight banner
+      bannerEl.classList.remove('hidden');
+      bannerText.textContent = matches.length
+        ? `Highlighted ${matches.length} node${matches.length === 1 ? '' : 's'} matching “${rawQuery.trim()}”`
+        : `No Tree nodes match “${rawQuery.trim()}”`;
+
+      // Render dropdown results
+      if (matches.length === 0) {
+        resultsEl.innerHTML = `<div class="p-3 text-xs text-[var(--muted-foreground)]">No correspondences found for “${escHtml(rawQuery.trim())}”.</div>`;
+      } else {
+        resultsEl.innerHTML = matches.slice(0, 18).map(({ node, matchCount, bestSnippet }) => {
+          const hex = getNodeHex(node);
+          return `
+            <button type="button" data-search-pick="${escHtml(node.key)}"
+              class="w-full text-left px-3 py-2 hover:bg-[var(--content)] transition-colors flex items-start gap-2.5">
+              <span class="w-4 h-4 rounded-full border border-[var(--border)] shrink-0 mt-0.5" style="background:${escHtml(hex)}"></span>
+              <span class="min-w-0 flex-1">
+                <span class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-[var(--foreground)] truncate">
+                    Key ${escHtml(node.key)} · ${escHtml(getNodeDisplayTitle(node))}
+                  </span>
+                  <span class="text-xs text-[var(--muted-foreground)] tabular-nums shrink-0">${matchCount} hit${matchCount === 1 ? '' : 's'}</span>
+                </span>
+                ${bestSnippet ? `
+                  <span class="block text-xs text-[var(--muted-foreground)] truncate mt-0.5">
+                    <span class="opacity-75">${escHtml(bestSnippet.col)}:</span> ${highlightMatch(bestSnippet.val.replace(/\n/g, ' '), q)}
+                  </span>
+                ` : ''}
+              </span>
+            </button>
+          `;
+        }).join('');
+      }
+      resultsEl.classList.remove('hidden');
+      renderTreeSVG();
+    }
+
+    // -----------------------------------------------------------------------
+    // Selection & Responsive Mobile Detail View
+    // -----------------------------------------------------------------------
+    function selectNode(key, { scrollToDetail = false, applyFilter = null } = {}) {
+      if (!nodeByKey.has(key)) return;
+      state.selectedKey = key;
+
+      if (applyFilter !== null) {
+        state.nodeFilter = applyFilter;
+        const nf = document.getElementById('node-filter');
+        nf.value = applyFilter;
+        document.getElementById('node-filter-clear').classList.toggle('hidden', !applyFilter);
+      }
+
+      renderTreeSVG();
+      renderInspector();
+
+      // On narrow mobile screens (< 1024px), show back bar and scroll smoothly to detail pane
+      if (scrollToDetail && window.innerWidth < 1024) {
+        const backBar = document.getElementById('mobile-back-bar');
+        backBar.classList.remove('hidden');
+        document.getElementById('detail-pane').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function setColorScale(scale) {
+      if (!SCALE_META[scale]) return;
+      state.colorScale = scale;
+      document.querySelectorAll('[data-scale]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.scale === scale));
+      });
+      document.getElementById('scale-caption').textContent = SCALE_META[scale].desc;
+      renderTreeSVG();
+      renderInspector();
+    }
+
+    // -----------------------------------------------------------------------
+    // Tooltip Handling
+    // -----------------------------------------------------------------------
+    function showTooltip(key, clientX, clientY) {
+      const node = nodeByKey.get(key);
+      const tip = document.getElementById('tree-tooltip');
+      if (!node) return;
+      const hex = getNodeHex(node);
+      const sub = node.type === 'sefirah'
+        ? (node.fields['9'] || node.translation)
+        : [node.symbol, node.symbolMeaning, node.tarot].filter(Boolean).join(' · ');
+
+      tip.innerHTML = `
+        <div class="flex items-center gap-2 mb-0.5">
+          <span class="w-3 h-3 rounded-full border border-[var(--border)] shrink-0" style="background:${escHtml(hex)}"></span>
+          <span class="font-semibold text-[var(--foreground)]">Key ${escHtml(node.key)} · ${escHtml(getNodeDisplayTitle(node))}</span>
+          ${node.hebrew ? `<span class="font-hebrew text-sm text-[var(--muted-foreground)] ml-auto">${escHtml(node.hebrew.split('\n')[0])}</span>` : ''}
+        </div>
+        ${sub ? `<div class="text-xs text-[var(--muted-foreground)] leading-snug">${escHtml(sub)}</div>` : ''}
+      `;
+      tip.classList.remove('hidden');
+
+      const pad = 14;
+      const rect = tip.getBoundingClientRect();
+      let left = clientX + pad;
+      let top = clientY + pad;
+      if (left + rect.width > window.innerWidth - 10) left = clientX - rect.width - pad;
+      if (top + rect.height > window.innerHeight - 10) top = clientY - rect.height - pad;
+      tip.style.left = `${Math.max(8, left)}px`;
+      tip.style.top = `${Math.max(8, top)}px`;
+      tip.style.opacity = '1';
+    }
+
+    function hideTooltip() {
+      const tip = document.getElementById('tree-tooltip');
+      tip.style.opacity = '0';
+      tip.classList.add('hidden');
+    }
+
+    // -----------------------------------------------------------------------
+    // Event Wiring & Bootstrap
+    // -----------------------------------------------------------------------
+    function init() {
+      if (!LIBER_777 || !Array.isArray(LIBER_777.nodes)) return;
+
+      for (const c of LIBER_777.columns) colById.set(c.id, c);
+      for (const n of LIBER_777.nodes) {
+        nodeByKey.set(n.key, n);
+        keyOrder.push(n.key);
+      }
+
+      // SVG delegation: click, keyboard, hover
+      const svg = document.getElementById('tree-svg');
+
+      svg.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-key]');
+        if (!target) return;
+        selectNode(target.dataset.key, { scrollToDetail: true });
+      });
+
+      svg.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const target = e.target.closest('[data-key]');
+        if (!target) return;
+        e.preventDefault();
+        selectNode(target.dataset.key, { scrollToDetail: true });
+      });
+
+      svg.addEventListener('pointerover', (e) => {
+        if (e.pointerType === 'touch') return;
+        const target = e.target.closest('[data-key]');
+        const key = target ? target.dataset.key : null;
+        if (key !== state.hoveredKey) {
+          state.hoveredKey = key;
+          renderTreeSVG();
+        }
+        if (key) showTooltip(key, e.clientX, e.clientY);
+        else hideTooltip();
+      });
+
+      svg.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const target = e.target.closest('[data-key]');
+        if (target) showTooltip(target.dataset.key, e.clientX, e.clientY);
+        else hideTooltip();
+      });
+
+      svg.addEventListener('pointerleave', () => {
+        if (state.hoveredKey !== null) {
+          state.hoveredKey = null;
+          renderTreeSVG();
+        }
+        hideTooltip();
+      });
+
+      // Tree Controls
+      document.querySelectorAll('[data-scale]').forEach(btn => {
+        btn.addEventListener('click', () => setColorScale(btn.dataset.scale));
+      });
+
+      document.querySelectorAll('[data-label]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.labelMode = btn.dataset.label;
+          document.querySelectorAll('[data-label]').forEach(b =>
+            b.setAttribute('aria-pressed', String(b.dataset.label === state.labelMode))
+          );
+          renderTreeSVG();
+        });
+      });
+
+      document.getElementById('toggle-sword').addEventListener('click', (e) => {
+        state.showSword = !state.showSword;
+        e.currentTarget.setAttribute('aria-pressed', String(state.showSword));
+        renderTreeSVG();
+      });
+
+      document.getElementById('toggle-worlds').addEventListener('click', (e) => {
+        state.showWorlds = !state.showWorlds;
+        e.currentTarget.setAttribute('aria-pressed', String(state.showWorlds));
+        renderTreeSVG();
+      });
+
+      // Inspector Delegation (scale pick, prev/next, connections, category tabs)
+      const detailPane = document.getElementById('detail-pane');
+      detailPane.addEventListener('click', (e) => {
+        const navBtn = e.target.closest('[data-nav-key]');
+        if (navBtn) {
+          selectNode(navBtn.dataset.navKey, { scrollToDetail: false });
+          return;
+        }
+        const scaleBtn = e.target.closest('[data-pick-scale]');
+        if (scaleBtn) {
+          setColorScale(scaleBtn.dataset.pickScale);
+          return;
+        }
+        const catBtn = e.target.closest('[data-cat]');
+        if (catBtn) {
+          state.activeCat = catBtn.dataset.cat;
+          renderCorrespondences(nodeByKey.get(state.selectedKey));
+        }
+      });
+
+      // In-node filter input
+      const nodeFilter = document.getElementById('node-filter');
+      const nodeFilterClear = document.getElementById('node-filter-clear');
+      nodeFilter.addEventListener('input', () => {
+        state.nodeFilter = nodeFilter.value;
+        nodeFilterClear.classList.toggle('hidden', !state.nodeFilter);
+        renderCorrespondences(nodeByKey.get(state.selectedKey));
+      });
+      nodeFilterClear.addEventListener('click', () => {
+        state.nodeFilter = '';
+        nodeFilter.value = '';
+        nodeFilterClear.classList.add('hidden');
+        renderCorrespondences(nodeByKey.get(state.selectedKey));
+        nodeFilter.focus();
+      });
+
+      // Global Search
+      const globalInput = document.getElementById('global-search');
+      const globalClear = document.getElementById('global-search-clear');
+      const globalResults = document.getElementById('global-search-results');
+
+      globalInput.addEventListener('input', () => runGlobalSearch(globalInput.value));
+      globalInput.addEventListener('focus', () => {
+        if (globalInput.value.trim().length >= 2) globalResults.classList.remove('hidden');
+      });
+
+      globalClear.addEventListener('click', () => {
+        globalInput.value = '';
+        runGlobalSearch('');
+        globalInput.focus();
+      });
+
+      document.getElementById('tree-search-reset').addEventListener('click', () => {
+        globalInput.value = '';
+        runGlobalSearch('');
+      });
+
+      globalResults.addEventListener('click', (e) => {
+        const pick = e.target.closest('[data-search-pick]');
+        if (!pick) return;
+        const q = globalInput.value.trim();
+        globalResults.classList.add('hidden');
+        selectNode(pick.dataset.searchPick, { scrollToDetail: true, applyFilter: q });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#global-search') && !e.target.closest('#global-search-results')) {
+          globalResults.classList.add('hidden');
+        }
+      });
+
+      // Mobile Back-to-Tree button
+      document.getElementById('mobile-back-btn').addEventListener('click', () => {
+        document.getElementById('tree-pane').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      // Theme change reactivity
+      window.addEventListener('themechange', () => {
+        renderTreeSVG();
+      });
+
+      // Initial render
+      renderTreeSVG();
+      renderInspector();
+    }
+
+    init();
+  </script>
+</body>
+</html>
