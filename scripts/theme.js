@@ -51,7 +51,7 @@ function initThemeSwitcher() {
   if (!wrapper || !switchBtn || wrapper.dataset.initialized === "true") return;
   wrapper.dataset.initialized = "true";
 
-  let savedColor = "#19535F";
+  let savedColor = "#006064";
   let savedMode = "light";
   try {
     savedColor = localStorage.getItem("selectedThemeColor") || savedColor;
@@ -163,7 +163,8 @@ function initNavigation() {
     navToggle.dataset.navBound = "true";
     navToggle.addEventListener("click", function (e) {
       e.stopPropagation();
-      this.classList.toggle("active");
+      const isActive = this.classList.toggle("active");
+      this.setAttribute("aria-expanded", String(isActive));
       if (navList) {
         navList.classList.toggle("open");
       }
@@ -185,7 +186,7 @@ function initScrollToTop() {
     } else {
       scrollBtn.classList.remove("is-visible");
     }
-  });
+  }, { passive: true });
 
   scrollBtn.addEventListener("click", topFunction);
 }

@@ -81,17 +81,19 @@
         </ul>
       </div>
 
-      <!-- SCROLL TO TOP BUTTON --> 
-      <button id="scroll-top-btn" type="button" onclick="topFunction()" style="font-size:24px" aria-label="Scroll to top">
-        <i class="fa fa-arrow-up"></i>
-      </button> 
-        
+      <!-- SCROLL TO TOP BUTTON -->
+      <button id="scroll-top-btn" type="button" aria-label="Scroll to top">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 4l-8 8h5v8h6v-8h5z"/>
+        </svg>
+      </button>
+
       <!-- NAVIGATION BAR -->
       <div class="navigation">
         <div class="nav-container">
-          <nav>
+          <nav aria-label="Main navigation">
             <div class="nav-mobile">
-              <a id="nav-toggle" href="#!" aria-label="Toggle navigation"><span></span></a>
+              <button id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span></button>
             </div>
             <ul class="nav-list">
               <li>

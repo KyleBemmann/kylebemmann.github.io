@@ -6,19 +6,12 @@
     <title>My Point of View</title>
 
     <!-- FavIcon (small image in tab), change to any image you want: -->
-    <link href="/images/favicon/painting.png" rel="icon" type="image/x-icon" />
+    <link href="/images/favicon/painting.png" rel="icon" type="image/png" />
 
     <!-- Dependencies -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
     <link rel="stylesheet" href="/css/stylesheet.css" />  
-    <link rel="stylesheet" href="/css/navigation.css" />
-    <link rel="stylesheet" href="/css/1.css" />
-    <link rel="stylesheet" href="/css/animation.css" />
-    <link rel="stylesheet" href="/css/theme.css" />
     <script src="/scripts/theme.js"></script>
     <script src="/scripts/html-injector.js" defer></script>
-    <script src="/scripts/script.js" defer></script>
    </head>
    
   <body>
@@ -30,7 +23,7 @@
 <!-- CONTENT LAYOUT -->
 <!-- =============================================== -->
     
-  <div class="layout">
+  <div class="layout layout-1">
     
 <!-- HEADER -->
 
@@ -39,9 +32,9 @@
       <div class="header-image">
         <picture>
           <!-- Desktop screens (768px wide and up) -->
-            <source media="(min-width: 768px)" srcset="/images/pov/header.jpg" width="2689" height="749" loading="eager" decoding="async">
+            <source media="(min-width: 768px)" srcset="/images/pov/header.jpg" width="2689" height="749">
             <!-- Mobile screens (Default fallback for anything smaller than 768px) -->
-              <img src="/images/pov/header.png" width="1584" height="672" loading="eager" decoding="async">
+              <img src="/images/pov/header.png" width="1584" height="672" loading="eager" decoding="async" fetchpriority="high" alt="">
           </picture>
         </div> 
         
@@ -54,7 +47,7 @@
     <aside>
       <div class="load-sidebar">
       
-        <img class="pfp-image" src="/images/pov/pfp.jpg" width="900" height="900" loading="eager" decoding="async">
+        <img class="pfp-image" src="/images/pov/pfp.jpg" width="900" height="900" loading="eager" decoding="async" alt="My Point of View">
           <h3>My Point of View</h3>
             <div class="card-item">
               <p>Yahweh is the personal, proper name of the God of the Israelites in the Hebrew Bible, represented by the four Hebrew consonants YHWH (known as the Tetragrammaton). The name is deeply tied to the concept of absolute existence.</p>
@@ -67,187 +60,187 @@
 <main> 
   <div class="load-posts"> 
       
-    <img class="post-img" src="/images/pov/evil.jpg" style="animation: none;" width="1672" height="941" loading="eager" decoding="async" />
+    <img class="post-img" src="/images/pov/evil.jpg" width="1672" height="941" loading="eager" decoding="async" alt="" />
   
-      <h1>Inverted Theology</h1>
+      <h2 class="section-heading">Inverted Theology</h2>
           
        <div class="playlist-grid-3">
-      <div class="card-item" ><img class="playlist-img" src="/images/pov/hate.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>Hate Speech</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/halt-progress.jpg" width="1365" height="768" loading="lazy" decoding="async" /> <h4>Preventing Progress</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/illness.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>Mental Illness</h4> </div>
+      <div class="card-item" ><img class="playlist-img" src="/images/pov/hate.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Hate Speech" /> <h4>Hate Speech</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/halt-progress.jpg" width="1365" height="768" loading="lazy" decoding="async" alt="Preventing Progress" /> <h4>Preventing Progress</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/illness.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Mental Illness" /> <h4>Mental Illness</h4> </div>
     </div>
     
     
-    <img class="post-img" src="/images/pov/change.jpg" style="animation: none;" width="1280" height="720" loading="eager" decoding="async" />
+    <img class="post-img" src="/images/pov/change.jpg" width="1280" height="720" loading="eager" decoding="async" alt="" />
     
    
-    <h1>From Adam To Jesus</h1>
+    <h2 class="section-heading">From Adam To Jesus</h2>
     
  <div class="pfp-icons">
       <div>
-        <img class="profile-img" src="/images/pov/adam.jpg" width="800" height="800" loading="lazy" decoding="async">
+        <img class="profile-img" src="/images/pov/adam.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Adam">
           <a class="profile-link">Adam</a>
       </div>   
       <div>
-        <img class="profile-img" src="/images/pov/noah.jpg" width="800" height="800" loading="lazy" decoding="async">
+        <img class="profile-img" src="/images/pov/noah.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Noah">
           <a class="profile-link">Noah</a>
       </div>
       <div>
-        <img class="profile-img" src="/images/pov/moses.jpg" width="800" height="800" loading="lazy" decoding="async">
+        <img class="profile-img" src="/images/pov/moses.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Moses">
           <a class="profile-link">Moses</a>
     </div>
          <div>
-        <img class="profile-img" src="/images/pov/samson.jpg" width="1024" height="1024" loading="lazy" decoding="async">
+        <img class="profile-img" src="/images/pov/samson.jpg" width="1024" height="1024" loading="lazy" decoding="async" alt="Samson">
           <a class="profile-link">Samson</a>
       </div>   
       <div>
-        <img class="profile-img" src="/images/pov/jonah.jpg" width="800" height="800" loading="lazy" decoding="async">
+        <img class="profile-img" src="/images/pov/jonah.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Jonah">
           <a class="profile-link">Jonah</a>
       </div>
       <div>
-        <img class="profile-img" src="/images/pov/jesus.jpg" width="800" height="800" loading="lazy" decoding="async">
+        <img class="profile-img" src="/images/pov/jesus.jpg" width="800" height="800" loading="lazy" decoding="async" alt="Jesus">
           <a class="profile-link">Jesus</a>
     </div>
     </div> 
     
   
- <img class="post-img" src="/images/pov/fall.jpg" width="1280" height="720" loading="lazy" decoding="async" />
+ <img class="post-img" src="/images/pov/fall.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="" />
 
   
-           <h1>The Original Sin</h1>
+           <h2 class="section-heading">The Original Sin</h2>
           
        <div class="playlist-grid-3">
-      <div class="card-item" ><img class="playlist-img" src="/images/pov/adam-eve.jpg" width="1365" height="768" loading="lazy" decoding="async" /> <h4>Adam and Eve</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/sex.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>I Just Had Sex</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/lilith-samael.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>Samael and Lilith</h4> </div>
+      <div class="card-item" ><img class="playlist-img" src="/images/pov/adam-eve.jpg" width="1365" height="768" loading="lazy" decoding="async" alt="Adam and Eve" /> <h4>Adam and Eve</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/sex.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="I Just Had Sex" /> <h4>I Just Had Sex</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/lilith-samael.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Samael and Lilith" /> <h4>Samael and Lilith</h4> </div>
     </div> 
    
- <img class="post-img" src="/images/pov/flood.jpg" width="1280" height="720" loading="lazy" decoding="async" />
+ <img class="post-img" src="/images/pov/flood.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="" />
   
   
-              <h1>The Days of Noah</h1>
+              <h2 class="section-heading">The Days of Noah</h2>
           
        <div class="playlist-grid-3">
-      <div class="card-item" ><img class="playlist-img" src="/images/pov/giant.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>The Nephilim</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/genetic.jpg" width="599" height="337" loading="lazy" decoding="async" /> <h4>Genetic Manipulation</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/transhumanism.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>Transhumanism</h4> </div>
-    </div> 
-  
-   
- <img class="post-img" src="/images/pov/tower.jpg" width="650" height="366" loading="lazy" decoding="async" />
-
-  
-               <h1>One World Order</h1>
-          
-       <div class="playlist-grid-3">
-      <div class="card-item" ><img class="playlist-img" src="/images/pov/language.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>Universal Language</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/one.jpg" width="1920" height="1080" loading="lazy" decoding="async" /> <h4>Love Wins</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/world.jpg" width="1364" height="768" loading="lazy" decoding="async" /> <h4>United Nations</h4> </div>
-    </div> 
-  
-  
- <img class="post-img" src="/images/pov/vs.jpg" width="2560" height="1440" loading="lazy" decoding="async" />
-  
-               <h1>Spiritual Warfare</h1>
-          
-       <div class="playlist-grid-3">
-      <div class="card-item" ><img class="playlist-img" src="/images/pov/abram.jpg" width="1323" height="744" loading="lazy" decoding="async" /> <h4>Abraham</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/isaac.jpg" width="1365" height="768" loading="lazy" decoding="async" /> <h4>Isaac</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/jacob.jpg" width="1912" height="1076" loading="lazy" decoding="async" /> <h4>Jacob</h4> </div>
-    </div> 
-  
-  
- <img class="post-img" src="/images/pov/tribes.jpg" width="1280" height="720" loading="lazy" decoding="async" />
-
-  
-             <h1>Into The Belly of the Beast</h1>
-          
-       <div class="playlist-grid-3">
-      <div class="card-item" ><img class="playlist-img" src="/images/pov/joseph.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>Sold Into Slavery</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/moving.jpg" width="1200" height="675" loading="lazy" decoding="async" /> <h4>Family Migration</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/egypt.jpg" width="694" height="391" loading="lazy" decoding="async" /> <h4>Egypt</h4> </div>
-    </div> 
-  
-  
- <img class="post-img" src="/images/pov/slavery.jpg" width="1365" height="768" loading="lazy" decoding="async" />
-  
-  
-             <h1>Exodus out of Slavery</h1>
-          
-       <div class="playlist-grid-3">
-      <div class="card-item" ><img class="playlist-img" src="/images/pov/exodus.jpg" width="1365" height="768" loading="lazy" decoding="async" /> <h4>Exodus</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/40.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>Wandering</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/river.jpg" width="1365" height="768" loading="lazy" decoding="async" /> <h4>River Crossing</h4> </div>
-    </div> 
-
-  
-   
-   
- <img class="post-img" src="/images/pov/conquest.jpg" width="1375" height="773" loading="lazy" decoding="async" />
-
-  
-              <h1>Defeating God's Enemies</h1>
-          
-       <div class="playlist-grid-3">
-      <div class="card-item" ><img class="playlist-img" src="/images/pov/judges.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>Judges</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/trans.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>Transition</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/kings.jpg" width="1184" height="666" loading="lazy" decoding="async" /> <h4>Kings</h4> </div>
+      <div class="card-item" ><img class="playlist-img" src="/images/pov/giant.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="The Nephilim" /> <h4>The Nephilim</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/genetic.jpg" width="599" height="337" loading="lazy" decoding="async" alt="Genetic Manipulation" /> <h4>Genetic Manipulation</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/transhumanism.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Transhumanism" /> <h4>Transhumanism</h4> </div>
     </div> 
   
    
- <img class="post-img" src="/images/pov/rejected.jpg" width="1280" height="720" loading="lazy" decoding="async" /> 
+ <img class="post-img" src="/images/pov/tower.jpg" width="650" height="366" loading="lazy" decoding="async" alt="" />
+
+  
+               <h2 class="section-heading">One World Order</h2>
+          
+       <div class="playlist-grid-3">
+      <div class="card-item" ><img class="playlist-img" src="/images/pov/language.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Universal Language" /> <h4>Universal Language</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/one.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Love Wins" /> <h4>Love Wins</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/world.jpg" width="1364" height="768" loading="lazy" decoding="async" alt="United Nations" /> <h4>United Nations</h4> </div>
+    </div> 
+  
+  
+ <img class="post-img" src="/images/pov/vs.jpg" width="2560" height="1440" loading="lazy" decoding="async" alt="" />
+  
+               <h2 class="section-heading">Spiritual Warfare</h2>
+          
+       <div class="playlist-grid-3">
+      <div class="card-item" ><img class="playlist-img" src="/images/pov/abram.jpg" width="1323" height="744" loading="lazy" decoding="async" alt="Abraham" /> <h4>Abraham</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/isaac.jpg" width="1365" height="768" loading="lazy" decoding="async" alt="Isaac" /> <h4>Isaac</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/jacob.jpg" width="1912" height="1076" loading="lazy" decoding="async" alt="Jacob" /> <h4>Jacob</h4> </div>
+    </div> 
+  
+  
+ <img class="post-img" src="/images/pov/tribes.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="" />
+
+  
+             <h2 class="section-heading">Into The Belly of the Beast</h2>
+          
+       <div class="playlist-grid-3">
+      <div class="card-item" ><img class="playlist-img" src="/images/pov/joseph.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Sold Into Slavery" /> <h4>Sold Into Slavery</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/moving.jpg" width="1200" height="675" loading="lazy" decoding="async" alt="Family Migration" /> <h4>Family Migration</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/egypt.jpg" width="694" height="391" loading="lazy" decoding="async" alt="Egypt" /> <h4>Egypt</h4> </div>
+    </div> 
+  
+  
+ <img class="post-img" src="/images/pov/slavery.jpg" width="1365" height="768" loading="lazy" decoding="async" alt="" />
+  
+  
+             <h2 class="section-heading">Exodus out of Slavery</h2>
+          
+       <div class="playlist-grid-3">
+      <div class="card-item" ><img class="playlist-img" src="/images/pov/exodus.jpg" width="1365" height="768" loading="lazy" decoding="async" alt="Exodus" /> <h4>Exodus</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/40.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Wandering" /> <h4>Wandering</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/river.jpg" width="1365" height="768" loading="lazy" decoding="async" alt="River Crossing" /> <h4>River Crossing</h4> </div>
+    </div> 
+
+  
+   
+   
+ <img class="post-img" src="/images/pov/conquest.jpg" width="1375" height="773" loading="lazy" decoding="async" alt="" />
+
+  
+              <h2 class="section-heading">Defeating God's Enemies</h2>
+          
+       <div class="playlist-grid-3">
+      <div class="card-item" ><img class="playlist-img" src="/images/pov/judges.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Judges" /> <h4>Judges</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/trans.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Transition" /> <h4>Transition</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/kings.jpg" width="1184" height="666" loading="lazy" decoding="async" alt="Kings" /> <h4>Kings</h4> </div>
+    </div> 
+  
+   
+ <img class="post-img" src="/images/pov/rejected.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="" /> 
  
-              <h1>Israel Turning Away From God</h1>
+              <h2 class="section-heading">Israel Turning Away From God</h2>
               
  
         <div class="playlist-grid-3">
-      <div class="card-item" ><img class="playlist-img" src="/images/pov/divided.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>Kingdom Divided</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/exile.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>Exile and Return</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/messiah.jpg" width="1364" height="768" loading="lazy" decoding="async" /> <h4>Prophecies of Jesus</h4> </div>
+      <div class="card-item" ><img class="playlist-img" src="/images/pov/divided.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Kingdom Divided" /> <h4>Kingdom Divided</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/exile.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Exile and Return" /> <h4>Exile and Return</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/messiah.jpg" width="1364" height="768" loading="lazy" decoding="async" alt="Prophecies of Jesus" /> <h4>Prophecies of Jesus</h4> </div>
     </div> 
   
         
- <img class="post-img" src="/images/pov/false-gods.jpg" width="1280" height="720" loading="lazy" decoding="async" />
+ <img class="post-img" src="/images/pov/false-gods.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="" />
  
-              <h1>False God Worship</h1>
+              <h2 class="section-heading">False God Worship</h2>
               
               
         <div class="playlist-grid-3">
-      <div class="card-item" ><img class="playlist-img" src="/images/pov/el.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>Yahweh and El</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/baal.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>Yahweh and Baal</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/asherah.jpg" width="1184" height="666" loading="lazy" decoding="async" /> <h4>Asherah</h4> </div>
+      <div class="card-item" ><img class="playlist-img" src="/images/pov/el.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Yahweh and El" /> <h4>Yahweh and El</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/baal.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Yahweh and Baal" /> <h4>Yahweh and Baal</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/asherah.jpg" width="1184" height="666" loading="lazy" decoding="async" alt="Asherah" /> <h4>Asherah</h4> </div>
     </div> 
           
 
   
   
- <img class="post-img" src="/images/pov/gospel.jpg" width="1280" height="720" loading="lazy" decoding="async" />
+ <img class="post-img" src="/images/pov/gospel.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="" />
   
   
   
-              <h1>12 ➜ 13 Years Old</h1>
+              <h2 class="section-heading">12 ➜ 13 Years Old</h2>
           
        <div class="playlist-grid-3">
-      <div class="card-item" ><img class="playlist-img" src="/images/pov/12.jpg" width="1280" height="720" loading="lazy" decoding="async" /> <h4>Jesus At Age 12</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/bar.jpg" width="1364" height="768" loading="lazy" decoding="async" /> <h4>My Bar Mitzvah</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/understanding.jpg" width="1224" height="688" loading="lazy" decoding="async" /> <h4>Understanding</h4> </div>
+      <div class="card-item" ><img class="playlist-img" src="/images/pov/12.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Jesus At Age 12" /> <h4>Jesus At Age 12</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/bar.jpg" width="1364" height="768" loading="lazy" decoding="async" alt="My Bar Mitzvah" /> <h4>My Bar Mitzvah</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/understanding.jpg" width="1224" height="688" loading="lazy" decoding="async" alt="Understanding" /> <h4>Understanding</h4> </div>
     </div> 
     
     
- <img class="post-img" src="/images/pov/crossing.jpg" width="1364" height="768" loading="lazy" decoding="async" />
+ <img class="post-img" src="/images/pov/crossing.jpg" width="1364" height="768" loading="lazy" decoding="async" alt="" />
   
    
-              <h1>Wisdom To Understanding</h1>
+              <h2 class="section-heading">Wisdom To Understanding</h2>
           
        <div class="playlist-grid-3">
-      <div class="card-item" ><img class="playlist-img" src="/images/pov/a.jpg" width="959" height="539" loading="lazy" decoding="async" /> <h4>Path of Aleph</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/ab.jpg" width="1752" height="986" loading="lazy" decoding="async" /> <h4>Point A ➜ Point B</h4> </div>
-      <div class="card-item"><img class="playlist-img" src="/images/pov/b.jpg" width="959" height="539" loading="lazy" decoding="async" /> <h4>Path of Bet</h4> </div>
+      <div class="card-item" ><img class="playlist-img" src="/images/pov/a.jpg" width="959" height="539" loading="lazy" decoding="async" alt="Path of Aleph" /> <h4>Path of Aleph</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/ab.jpg" width="1752" height="986" loading="lazy" decoding="async" alt="Point A ➜ Point B" /> <h4>Point A ➜ Point B</h4> </div>
+      <div class="card-item"><img class="playlist-img" src="/images/pov/b.jpg" width="959" height="539" loading="lazy" decoding="async" alt="Path of Bet" /> <h4>Path of Bet</h4> </div>
     </div> 
     
        
      
- <img class="post-img" src="/images/pov/fool-magician.jpg" width="1280" height="720" loading="lazy" decoding="async" />
+ <img class="post-img" src="/images/pov/fool-magician.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="" />
   </div> 
     
     
