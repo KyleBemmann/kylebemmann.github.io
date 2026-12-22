@@ -83,7 +83,7 @@
 
       <!-- SCROLL TO TOP BUTTON -->
       <button id="scroll-top-btn" type="button" aria-label="Scroll to top">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <svg viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true" focusable="false">
           <path d="M12 4l-8 8h5v8h6v-8h5z"/>
         </svg>
       </button>
