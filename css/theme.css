@@ -57,10 +57,6 @@
   transition: background 0.3s ease, transform 0.2s ease;
 }
 
-#theme-switch-btn:hover {
-  transform: scale(1.1);
-}
-
 #theme-switch-btn svg {
   width: 32px;
   height: 32px;
