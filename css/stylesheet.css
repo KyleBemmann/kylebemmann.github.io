@@ -375,9 +375,6 @@ main .card-item-countdown {
   pointer-events: auto;
 }
 
-#scroll-top-btn.is-visible:hover {
-  transform: scale(1.1);
-}
 
 /* -------------------------------------------------------- */
 /* APP STORE BUTTONS                                        */
