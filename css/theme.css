@@ -4,22 +4,17 @@
 :root {
   /* Default Theme: Teal */
   --background-color: #006064;
-  --text-color: #000000;
-  --margin: 10px;
   --padding: 20px;
   --round-borders: 12px;
   --sidebar-width: 245px;
   --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 
-  --brand-alpha: oklch(from var(--background-color) l c h / 0.72);
-  --brand-alpha-2: oklch(from var(--background-color) l c h / 0.98);
   --brand-vibrant: oklch(from var(--background-color) calc(l - 0.04) c h);
   --brand-darker: oklch(from var(--background-color) calc(l - 0.12) c h);
-  --brand-muted: oklch(from var(--background-color) calc(l - 0.1) c h);
   --brand-lighter: oklch(from var(--background-color) calc(l + 0.1) c h);
 
   --content-background: rgba(255, 255, 255, 0.9);
-   --content-background: color-mix(in srgb, #ffffff 90%, var(--background-color));
+  --content-background: color-mix(in srgb, #ffffff 90%, var(--background-color));
   --card-background: #ffffff;
   --text-1: #ffffff;
   --text-2: #111111;
@@ -28,20 +23,17 @@
 /* Dark Mode Override */
 .darkmode,
 :root.darkmode {
-  --content-background: #1E1E1E;
+  --content-background: #1e1e1e;
   --card-background: #282828;
-  --text-1: #F5F5F5;
-  --text-2: #F5F5F5;
-  --brand-alpha: rgba(28, 28, 30, 0.75);
-  --brand-alpha-2: hsl(from var(--background-color) h s l / 0.98);
+  --text-1: #f5f5f5;
+  --text-2: #f5f5f5;
   --brand-vibrant: #121212;
-  --brand-darker: #1E1E1E;
-  --brand-muted: hsl(from var(--background-color) h calc(s - 5) calc(l + 10));
+  --brand-darker: #1e1e1e;
   --brand-lighter: hsl(from var(--background-color) h s calc(l + 20));
 }
 
 /* -------------------------------------------------------- */
-/* THEME SWITCHER CONTAINER & DROPDOWN MENU                */
+/* THEME SWITCHER CONTAINER & DROPDOWN MENU                 */
 /* -------------------------------------------------------- */
 .theme-switcher-wrapper {
   position: fixed;
@@ -51,15 +43,15 @@
 }
 
 #theme-switch-btn {
-  height: 60px;
-  width: 60px;
-  padding: 0;
-  border-radius: 50%;
-  background: var(--brand-lighter);
   display: flex;
   justify-content: center;
   align-items: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
   border: none;
+  border-radius: 50%;
+  background: var(--brand-lighter);
   cursor: pointer;
   box-shadow: var(--shadow);
   transition: background 0.3s ease, transform 0.2s ease;
@@ -70,26 +62,24 @@
 }
 
 #theme-switch-btn svg {
-  height: 32px;
   width: 32px;
+  height: 32px;
   fill: #e3e3e3;
 }
 
-/* Dropdown Menu Styled exactly like Navigation Card Dropdowns */
 .theme-dropdown {
   position: absolute;
   bottom: 70px;
   left: 0;
   min-width: 220px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
   background: var(--card-background);
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 12px;
-  padding: 8px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
-  list-style: none;
-  margin: 0;
 
-  /* Entrance / Exit Animations */
   opacity: 0;
   visibility: hidden;
   transform: translateY(10px) scale(0.96);
@@ -122,16 +112,16 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 14px;
   width: 100%;
+  padding: 9px 14px;
+  border: none;
   border-radius: 8px;
+  background: transparent;
   color: var(--text-2);
   font-size: 0.88em;
   font-weight: 500;
-  white-space: nowrap;
-  background: transparent;
-  border: none;
   text-align: left;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
@@ -147,7 +137,7 @@
 }
 
 .theme-dropdown button.active:hover {
-  color: #777;
+  color: #ffffff;
 }
 
 .darkmode .theme-dropdown button.active,
@@ -156,18 +146,18 @@
 }
 
 .color-dot {
+  display: inline-block;
+  flex-shrink: 0;
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  display: inline-block;
   border: 1px solid rgba(0, 0, 0, 0.2);
-  flex-shrink: 0;
 }
 
 /* -------------------------------------------------------- */
-/* TABLET */
+/* TABLET & MOBILE                                          */
 /* -------------------------------------------------------- */
-@media screen and (min-width: 768px) and (max-width: 1024px) {
+@media (max-width: 1023px) {
   .theme-switcher-wrapper {
     top: 0;
     right: 20px;
@@ -178,32 +168,8 @@
   .theme-dropdown {
     top: 56px;
     right: 0;
-    left: auto;
-    bottom: auto;
-  }
-
-  #theme-switch-btn {
-    box-shadow: none;
-    background: transparent;
-  }
-}
-
-/* -------------------------------------------------------- */
-/* MOBILE */
-/* -------------------------------------------------------- */
-@media only screen and (max-width: 768px) {
-  .theme-switcher-wrapper {
-    top: 0;
-    right: 20px;
     bottom: auto;
     left: auto;
-  }
-
-  .theme-dropdown {
-    top: 56px;
-    right: 0;
-    left: auto;
-    bottom: auto;
   }
 
   #theme-switch-btn {
