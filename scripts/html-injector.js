@@ -139,12 +139,12 @@
       ],
     },
       {
-      label: "Whatever",
+      label: "What Is Real?",
       links: [
         ["/pages/friends.html", "Fuck Around and Find Out"],
         ["/pages/christianity.html", "Christianity Is True"],
         ["/pages/atheism.html", "Atheism Is False"],
-        ["/pages/citation.html", "Works Cited"],
+        ["/pages/citation.html", "Citation"],
       ],
     },
   ];
