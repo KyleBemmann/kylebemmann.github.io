@@ -138,9 +138,14 @@
         ["/pages/eventually.html", "Eventually Jesus Will Return"],
       ],
     },
-    {
-      label: "Citation",
-      href: "/pages/citation.html",
+      {
+      label: "Whatever",
+      links: [
+        ["/pages/friends.html", "Fuck Around and Find Out"],
+        ["/pages/christianity.html", "Christianity Is True"],
+        ["/pages/atheism.html", "Atheism Is False"],
+        ["/pages/citation.html", "Works Cited"],
+      ],
     },
   ];
 
